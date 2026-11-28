@@ -12,7 +12,7 @@ Godot 4.7 2D game ("Billy-Bufords-Beautiful-Big-Bazooka"). Run via the Godot edi
 
 - `PlayerController.gd` — owns movement physics, state transitions, and dash logic. All gameplay input is handled here.
 - `scripts/gd/player_animated_sprite.gd` — attached to the `PlayerSprite` node; reads `parent.current_state` each frame and calls `play()` accordingly. No logic, just animation dispatch.
-- `scripts/gd/bazooka_animated_sprite.gd` — same pattern for the `Bazooka` child node, reads `parent.bazooka_state`.
+- `scripts/gd/Bazooka.gd` — attached to the `Bazooka` `Marker2D`, an invisible rocket launch point that orbits the player toward the mouse (its editor distance from the player sets the orbit radius). Launches a rocket when `parent.bazooka_state` is `FIRING`, then resets it to `IDLE`.
 
 **Dash system** (`PlayerController.gd`):
 - Requires `DASH_INPUTS_NEEDED` presses of the `Dash` action (spacebar) while moving.
@@ -22,7 +22,7 @@ Godot 4.7 2D game ("Billy-Bufords-Beautiful-Big-Bazooka"). Run via the Godot edi
 
 **Input actions** (defined in `project.godot`): `Left`, `Right`, `Up`, `Down` (WASD + arrow keys), `Dash` (spacebar).
 
-**Sprite frames** are stored as `.tres` resources in `sprite_frames/`. Animation names used: `default`, `walk`, `dash`, `death` (player); `idle`, `fire` (bazooka).
+**Sprite frames** are stored as `.tres` resources in `sprite_frames/`. Animation names used: `default`, `walk`, `dash`, `death` (player).
 
 ## Motion mode
 
