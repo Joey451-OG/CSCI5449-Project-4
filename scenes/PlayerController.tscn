@@ -27,12 +27,12 @@ position = Vector2(0.5, 0)
 shape = SubResource("RectangleShape2D_sj43t")
 
 [node name="Bazooka" type="Marker2D" parent="." unique_id=1112001209]
-position = Vector2(291, 16)
+position = Vector2(204, 0)
 script = ExtResource("5_t6qk1")
 
 [node name="Shadows" type="Node2D" parent="." unique_id=887666446]
 
 [node name="AimShadow" type="Sprite2D" parent="Shadows" unique_id=500153253]
-position = Vector2(914, 0)
+position = Vector2(634.00006, 0)
 scale = Vector2(5, 5)
 texture = ExtResource("6_iqnxw")

@@ -11,7 +11,8 @@ extends Marker2D
 const ROCKET_SCENE := preload("res://scenes/Rocket.tscn")
 
 var _orbit_radius: float
-var _aim_distance: float
+## Furthest a rocket can land from the player; set by AimShadow's distance from the player in the editor.
+var _max_aim_radius: float
 var _rocket: Rocket = null
 var _rocket_start := Vector2.ZERO
 var _rocket_end := Vector2.ZERO
@@ -20,14 +21,16 @@ var _rocket_t := 1.0
 
 func _ready() -> void:
 	_orbit_radius = position.length()
-	_aim_distance = aim_shadow.position.length()
+	_max_aim_radius = aim_shadow.position.length()
 
 
 func _process(delta: float) -> void:
-	var to_mouse := (get_global_mouse_position() - parent.global_position).normalized()
-	position = to_mouse * _orbit_radius
-	rotation = to_mouse.angle()
-	var aim_target := parent.global_position + to_mouse * _aim_distance
+	var to_mouse := get_global_mouse_position() - parent.global_position
+	var aim_dir := to_mouse.normalized()
+	position = aim_dir * _orbit_radius
+	rotation = aim_dir.angle()
+	# Land on the cursor, but no further than the max radius.
+	var aim_target := parent.global_position + to_mouse.limit_length(_max_aim_radius)
 
 	if parent.bazooka_state == parent.STATE.FIRING:
 		_launch_rocket(aim_target)
