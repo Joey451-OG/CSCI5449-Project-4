@@ -11,7 +11,7 @@ func _process(_delta: float) -> void:
 		sprite.flip_h = _player.global_position.x < global_position.x
 	match current_state:
 		STATE.IDLE:
-			_play_anim("Idle")
+			_play_idle_anim()
 		STATE.MOVING:
 			_play_anim("Run")
 		STATE.ATTACKING:

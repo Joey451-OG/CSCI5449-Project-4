@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://bhealthbar1ab" path="res://scenes/HealthBar.tscn" id="3_archer"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_archer"]
-size = Vector2(50, 70)
+size = Vector2(80, 114)
 
 [node name="ArcherEnemy" type="CharacterBody2D" unique_id=1271978123]
 motion_mode = 1
@@ -18,15 +18,17 @@ DETECT_RANGE = 900.0
 ATTACK_RANGE = 700.0
 ATTACK_DAMAGE = 15.0
 ATTACK_COOLDOWN = 2.0
+WANDER_GROUP_DISTANCE = 300.0
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=67601813]
 scale = Vector2(2, 2)
 sprite_frames = ExtResource("2_archer")
 animation = &"Idle"
 autoplay = "Idle"
-frame_progress = 0.22745913
+frame_progress = 0.28373787
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1562041248]
+position = Vector2(-4, -3)
 shape = SubResource("RectangleShape2D_archer")
 
 [node name="HealthBar" parent="." unique_id=483918585 instance=ExtResource("3_archer")]

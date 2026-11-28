@@ -20,7 +20,7 @@ func _process(_delta: float) -> void:
 		sprite.flip_h = velocity.x < 0.0
 	match current_state:
 		STATE.IDLE:
-			_play_anim("Idle")
+			_play_idle_anim()
 		STATE.MOVING:
 			_play_anim("Run")
 		STATE.ATTACKING:

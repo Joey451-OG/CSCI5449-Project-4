@@ -15,13 +15,14 @@ MAX_HEALTH = 120.0
 ATTACK_RANGE = 300.0
 ATTACK_DAMAGE = 20.0
 ATTACK_COOLDOWN = 1.2
+WANDER_GROUP_DISTANCE = 300.0
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=429052863]
 scale = Vector2(1.5, 1.5)
 sprite_frames = ExtResource("2_lancer")
 animation = &"Idle"
 autoplay = "Idle"
-frame_progress = 0.1116384
+frame_progress = 0.45050806
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=88560835]
 shape = SubResource("RectangleShape2D_lancer")

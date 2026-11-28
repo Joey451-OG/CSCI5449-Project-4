@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://bhealthbar1ab" path="res://scenes/HealthBar.tscn" id="3_monk"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_monk"]
-size = Vector2(50, 70)
+size = Vector2(98, 104)
 
 [node name="MonkEnemy" type="CharacterBody2D" unique_id=841062520]
 motion_mode = 1
@@ -22,9 +22,10 @@ scale = Vector2(2, 2)
 sprite_frames = ExtResource("2_monk")
 animation = &"Idle"
 autoplay = "Idle"
-frame_progress = 0.80538946
+frame_progress = 0.79299664
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1238711893]
+position = Vector2(-1, 1)
 shape = SubResource("RectangleShape2D_monk")
 
 [node name="HealthBar" parent="." unique_id=1292498188 instance=ExtResource("3_monk")]

@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://bhealthbar1ab" path="res://scenes/HealthBar.tscn" id="3_pawn"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pawn"]
-size = Vector2(50, 70)
+size = Vector2(92, 101)
 
 [node name="PawnEnemy" type="CharacterBody2D" unique_id=690947499]
 motion_mode = 1
@@ -19,11 +19,12 @@ ATTACK_DAMAGE = 8.0
 scale = Vector2(2, 2)
 sprite_frames = ExtResource("2_pawn")
 animation = &"Idle"
-frame_progress = 0.06587232
+frame_progress = 0.5389764
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=284951582]
+position = Vector2(-2, 2.5)
 shape = SubResource("RectangleShape2D_pawn")
 
-[node name="HealthBar" parent="." instance=ExtResource("3_pawn")]
+[node name="HealthBar" parent="." unique_id=615201108 instance=ExtResource("3_pawn")]
 position = Vector2(0, -130)
 scale = Vector2(0.5, 0.5)
