@@ -34,25 +34,42 @@ var _dash_time_left := 0.0
 func _ready() -> void:
 	health = MAX_HEALTH
 	add_to_group("player")
+	# Deferred so UI nodes that load after the player still get the starting value.
+	_emit_health_changed.call_deferred()
 
 func take_damage(amount: float) -> void:
 	if current_state == STATE.DEAD:
 		return
 	health = maxf(health - amount, 0.0)
+	_emit_health_changed()
 	if health <= 0.0:
-		current_state = STATE.DEAD
+		_die()
 
 func heal(amount: float) -> void:
 	if current_state == STATE.DEAD:
 		return
 	health = minf(health + amount, MAX_HEALTH)
+	_emit_health_changed()
+
+func _emit_health_changed() -> void:
+	GSharedBus.player_health_changed.emit(health, MAX_HEALTH)
+
+func _die() -> void:
+	current_state = STATE.DEAD
+	bazooka_state = STATE.IDLE
+	velocity = Vector2.ZERO
+	GSharedBus.player_died.emit()
 
 func _process(delta: float) -> void:
+	if current_state == STATE.DEAD:
+		return
 	if Input.is_action_just_pressed("Fire"):
 		bazooka_state = STATE.FIRING
 	
 
 func _physics_process(delta: float) -> void:
+	if current_state == STATE.DEAD:
+		return
 	if Input.is_action_just_pressed("Dash"):
 		_seen_dash_inputs += 1
 

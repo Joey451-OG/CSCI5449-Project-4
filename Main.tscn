@@ -2,9 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://ckssaij2hws55" path="res://scenes/PlayerController.tscn" id="1_glv2v"]
 [ext_resource type="Script" uid="uid://daynb76lbtesl" path="res://scripts/gd/EnemySpawner.gd" id="2_uu6xs"]
-[ext_resource type="PackedScene" uid="uid://d7khisw3c7y6" path="res://scenes/LancerEnemy.tscn" id="3_fos0i"]
-[ext_resource type="PackedScene" uid="uid://cb4nr71w0aqmd" path="res://scenes/MonkEnemy.tscn" id="4_3dxm6"]
-[ext_resource type="PackedScene" uid="uid://ctv3sj0xf6nbh" path="res://scenes/PawnEnemy.tscn" id="5_lgr22"]
+[ext_resource type="PackedScene" path="res://scenes/HUD.tscn" id="6_hud"]
 
 [node name="Node2D" type="Node2D" unique_id=1823363954]
 
@@ -23,14 +21,4 @@ SPAWN_RADIUS = 900.0
 MIN_DISTANCE_FROM_PLAYER = 10.0
 metadata/_custom_type_script = "uid://daynb76lbtesl"
 
-[node name="LancerEnemy" parent="." unique_id=1751793996 instance=ExtResource("3_fos0i")]
-position = Vector2(-313, -192)
-ATTACK_RANGE = 200.0
-
-[node name="MonkEnemy" parent="." unique_id=1424575382 instance=ExtResource("4_3dxm6")]
-position = Vector2(537, -200)
-HEAL_AOE_RADIUS = null
-ATTACK_RANGE = 400.0
-
-[node name="PawnEnemy" parent="." unique_id=690947499 instance=ExtResource("5_lgr22")]
-position = Vector2(-370, 485)
+[node name="HUD" parent="." unique_id=1850768496 instance=ExtResource("6_hud")]
