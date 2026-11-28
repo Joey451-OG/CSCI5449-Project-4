@@ -14,6 +14,11 @@ Godot 4.7 2D game ("Billy-Bufords-Beautiful-Big-Bazooka"). Run via the Godot edi
 - `scripts/gd/player_animated_sprite.gd` — attached to the `PlayerSprite` node; reads `parent.current_state` each frame and calls `play()` accordingly. No logic, just animation dispatch.
 - `scripts/gd/Bazooka.gd` — attached to the `Bazooka` `Marker2D`, an invisible rocket launch point that orbits the player toward the mouse (its editor distance from the player sets the orbit radius). Launches a rocket when `parent.bazooka_state` is `FIRING`, then resets it to `IDLE`.
 
+**Upgrades** (`scripts/gd/upgrades/`, data in `resources/upgrades/*.tres`):
+- All upgrades extend the `Upgrade` resource (`id`, `display_name`, `description`, `icon`, `max_stacks` where 0 = unlimited) and override `apply(player)`, which changes stat vars on `Player` (e.g. `explosion_radius_multiplier`, `rockets_per_shot`, `dash_leaves_explosion`).
+- `Player.add_upgrade()` applies one and emits `GSharedBus.upgrade_acquired`; upgrades in `Player.upgrades` set in the editor are applied on spawn. `GGameManager.ALL_UPGRADES` lists every upgrade; `give_upgrade()` / `get_available_upgrades()` are the entry points for game logic.
+- `Bazooka.gd` reads those stats when spawning rockets; `Rocket.gd` flies its own arc and applies `radius_scale` / `damage_scale` on explosion.
+
 **Dash system** (`PlayerController.gd`):
 - Requires `DASH_INPUTS_NEEDED` presses of the `Dash` action (spacebar) while moving.
 - `_dash_time_left` counts down from `DASH_ANIMATION_LENGTH_IN_SECONDS`. Elapsed time is derived as `DASH_ANIMATION_LENGTH_IN_SECONDS - _dash_time_left`.
@@ -22,7 +27,7 @@ Godot 4.7 2D game ("Billy-Bufords-Beautiful-Big-Bazooka"). Run via the Godot edi
 
 **Input actions** (defined in `project.godot`): `Left`, `Right`, `Up`, `Down` (WASD + arrow keys), `Dash` (spacebar).
 
-**Sprite frames** are stored as `.tres` resources in `sprite_frames/`. Animation names used: `default`, `walk`, `dash`, `death` (player).
+**Sprite frames** are stored as `.tres` resources in `sprite_frames/`. Animation names used: `default`, `walk`, `dash`, `shoot`, `death` (player).
 
 ## Motion mode
 

@@ -19,7 +19,7 @@ ATTACK_DAMAGE = 8.0
 scale = Vector2(2, 2)
 sprite_frames = ExtResource("2_pawn")
 animation = &"Idle"
-frame_progress = 0.5389764
+frame_progress = 0.061853666
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=284951582]
 position = Vector2(-2, 2.5)

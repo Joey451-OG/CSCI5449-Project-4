@@ -1,21 +1,50 @@
 extends AnimatedSprite2D
 @onready var parent: Player = $".."
 
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	pass # Replace with function body.
+## True from a shot until the "shoot" animation finishes.
+var _shooting := false
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	
+
+func _ready() -> void:
+	parent.fired.connect(_on_fired)
+	animation_finished.connect(_on_animation_finished)
+
+
+func _process(_delta: float) -> void:
 	flip_h = not parent.isLookingRight
-	
-	match(parent.current_state):
+
+	var anim: StringName
+	match parent.current_state:
 		parent.STATE.IDLE:
-			play("default")
+			anim = &"default"
 		parent.STATE.MOVING:
-			play("walk")
+			anim = &"walk"
 		parent.STATE.DASHING:
-			play("dash")
+			anim = &"dash"
 		parent.STATE.DEAD:
-			play("death")
+			anim = &"death"
+
+	# Shooting overrides idle/walk; a dash or death cancels it.
+	if parent.current_state == parent.STATE.IDLE or parent.current_state == parent.STATE.MOVING:
+		if _shooting:
+			anim = &"shoot"
+	else:
+		_shooting = false
+
+	if anim == &"death":
+		# Non-looping: play() on a finished animation restarts it, so only start it once.
+		if animation != anim:
+			play(anim)
+	elif animation != anim or not is_playing():
+		play(anim)
+
+
+func _on_fired() -> void:
+	_shooting = true
+	if animation == &"shoot":
+		stop()  # Rewind so a rapid second shot restarts the animation.
+
+
+func _on_animation_finished() -> void:
+	if animation == &"shoot":
+		_shooting = false

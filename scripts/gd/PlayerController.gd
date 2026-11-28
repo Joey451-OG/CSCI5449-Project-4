@@ -1,10 +1,25 @@
 class_name Player
 extends CharacterBody2D
 
+## Emitted when the player presses Fire.
+signal fired
+## Emitted when a dash starts, with the position it started from.
+signal dashed(from: Vector2)
+
 @export var DASH_INPUTS_NEEDED := 2
 @export var DASH_SPEED := 1000
 @export var SPEED = 300.0
 @export var MAX_HEALTH := 100.0
+## Upgrades the player owns. Any set here in the editor are applied on spawn (handy for testing).
+@export var upgrades: Array[Upgrade] = []
+
+# Stats changed by upgrades (see scripts/gd/upgrades/). Read by Bazooka.gd.
+var explosion_radius_multiplier := 1.0
+var rockets_per_shot := 1
+var rocket_spread_degrees := 0.0
+var rocket_size_multiplier := 1.0
+var rocket_damage_multiplier := 1.0
+var dash_leaves_explosion := false
 
 @onready var player_sprite: AnimatedSprite2D = $PlayerSprite
 
@@ -34,8 +49,31 @@ var _dash_time_left := 0.0
 func _ready() -> void:
 	health = MAX_HEALTH
 	add_to_group("player")
+	for upgrade: Upgrade in upgrades:
+		if upgrade != null:
+			upgrade.apply(self)
 	# Deferred so UI nodes that load after the player still get the starting value.
 	_emit_health_changed.call_deferred()
+
+## Number of times the player has taken the given upgrade.
+func upgrade_count(upgrade: Upgrade) -> int:
+	var count := 0
+	for owned: Upgrade in upgrades:
+		if owned != null and owned.id == upgrade.id:
+			count += 1
+	return count
+
+func can_take_upgrade(upgrade: Upgrade) -> bool:
+	return upgrade.max_stacks <= 0 or upgrade_count(upgrade) < upgrade.max_stacks
+
+## Gives the player an upgrade and applies it. Returns false if it's already at max stacks.
+func add_upgrade(upgrade: Upgrade) -> bool:
+	if upgrade == null or not can_take_upgrade(upgrade):
+		return false
+	upgrades.append(upgrade)
+	upgrade.apply(self)
+	GSharedBus.upgrade_acquired.emit(upgrade)
+	return true
 
 func take_damage(amount: float) -> void:
 	if current_state == STATE.DEAD:
@@ -65,6 +103,7 @@ func _process(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("Fire"):
 		bazooka_state = STATE.FIRING
+		fired.emit()
 	
 
 func _physics_process(delta: float) -> void:
@@ -81,6 +120,7 @@ func _physics_process(delta: float) -> void:
 			_dash_dir = dir
 			_dash_time_left = DASH_ANIMATION_LENGTH_IN_SECONDS
 			current_state = STATE.DASHING
+			dashed.emit(global_position)
 
 	if current_state == STATE.DASHING:
 		var elapsed := DASH_ANIMATION_LENGTH_IN_SECONDS - _dash_time_left

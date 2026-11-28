@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gd/Arrow.gd" id="1_arrow"]
+[ext_resource type="Texture2D" uid="uid://p435m6o2fjk0" path="res://sprites/Tiny Swords (Free Pack)/Tiny Swords (Free Pack)/Units/Purple Units/Archer/Arrow.png" id="2_arrow"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_arrow"]
+size = Vector2(56, 8)
+
+[node name="Arrow" type="Area2D"]
+z_index = 3
+scale = Vector2(2, 2)
+script = ExtResource("1_arrow")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_arrow")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_arrow")

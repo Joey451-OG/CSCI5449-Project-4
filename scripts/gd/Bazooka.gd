@@ -1,6 +1,7 @@
 extends Marker2D
 ## Invisible launch point for rockets. It orbits the player toward the mouse;
 ## its distance from the player in the editor sets the orbit radius.
+## Rocket count, spread, size, damage and radius come from the player's upgrade stats.
 
 @onready var parent: Player = $".."
 @onready var aim_shadow: Sprite2D = $"../Shadows/AimShadow"
@@ -13,18 +14,17 @@ const ROCKET_SCENE := preload("res://scenes/Rocket.tscn")
 var _orbit_radius: float
 ## Furthest a rocket can land from the player; set by AimShadow's distance from the player in the editor.
 var _max_aim_radius: float
-var _rocket: Rocket = null
-var _rocket_start := Vector2.ZERO
-var _rocket_end := Vector2.ZERO
-var _rocket_t := 1.0
+## Center rocket of the most recent shot; the aim shadow stays on its target while it flies.
+var _lead_rocket: Rocket = null
 
 
 func _ready() -> void:
 	_orbit_radius = position.length()
 	_max_aim_radius = aim_shadow.position.length()
+	parent.dashed.connect(_on_player_dashed)
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	var to_mouse := get_global_mouse_position() - parent.global_position
 	var aim_dir := to_mouse.normalized()
 	position = aim_dir * _orbit_radius
@@ -33,39 +33,44 @@ func _process(delta: float) -> void:
 	var aim_target := parent.global_position + to_mouse.limit_length(_max_aim_radius)
 
 	if parent.bazooka_state == parent.STATE.FIRING:
-		_launch_rocket(aim_target)
+		_fire(aim_target)
 		parent.bazooka_state = parent.STATE.IDLE
 
-	# While a rocket is in the air the shadow stays pinned to its impact point;
+	# While the last shot is in the air the shadow stays pinned to its impact point;
 	# otherwise it follows the aim.
-	var rocket_in_flight := _rocket != null and _rocket_t < 1.0
-	aim_shadow.global_position = _rocket_end if rocket_in_flight else aim_target
-
-	if rocket_in_flight:
-		_rocket_t = minf(_rocket_t + delta / rocket_duration, 1.0)
-		_rocket.position = parent.to_local(_bezier(_rocket_start, _rocket_end, _rocket_t))
-		_rocket.rotation = _bezier_tangent(_rocket_start, _rocket_end, _rocket_t).angle()
-		if _rocket_t >= 1.0:
-			_rocket.explode(_rocket_end)
-			_rocket = null
+	aim_shadow.global_position = _lead_rocket.target if is_instance_valid(_lead_rocket) else aim_target
 
 
-func _launch_rocket(target: Vector2) -> void:
-	if _rocket:
-		_rocket.queue_free()
-	_rocket_start = global_position
-	_rocket_end = target
-	_rocket_t = 0.0
-	_rocket = ROCKET_SCENE.instantiate()
-	parent.add_child(_rocket)
+## Fires rockets_per_shot rockets, fanned out around the aim by rocket_spread_degrees.
+func _fire(aim_target: Vector2) -> void:
+	var count := maxi(parent.rockets_per_shot, 1)
+	var offset := aim_target - parent.global_position
+	for i in count:
+		var angle := deg_to_rad((i - (count - 1) / 2.0) * parent.rocket_spread_degrees)
+		var rocket := _spawn_rocket()
+		rocket.launch(global_position, parent.global_position + offset.rotated(angle), rocket_duration, rocket_arc_height)
+		if i == floori(count / 2.0):
+			_lead_rocket = rocket
 
 
-func _bezier(start: Vector2, end: Vector2, t: float) -> Vector2:
-	var control := (start + end) / 2.0 + Vector2(0.0, -rocket_arc_height)
-	var mt := 1.0 - t
-	return mt * mt * start + 2.0 * mt * t * control + t * t * end
+## Creates a rocket in the world with the player's current upgrade multipliers applied.
+func _spawn_rocket() -> Rocket:
+	var rocket: Rocket = ROCKET_SCENE.instantiate()
+	rocket.scale = Vector2.ONE * parent.rocket_size_multiplier
+	rocket.radius_scale = parent.explosion_radius_multiplier * parent.rocket_size_multiplier
+	rocket.damage_scale = parent.rocket_damage_multiplier
+	# Added to the world, not the player, so rockets don't move with Billy.
+	parent.get_parent().add_child(rocket)
+	return rocket
 
 
-func _bezier_tangent(start: Vector2, end: Vector2, t: float) -> Vector2:
-	var control := (start + end) / 2.0 + Vector2(0.0, -rocket_arc_height)
-	return 2.0 * (1.0 - t) * (control - start) + 2.0 * t * (end - control)
+## Blast Bolt: a full-size explosion where the dash started.
+func _on_player_dashed(from: Vector2) -> void:
+	if not parent.dash_leaves_explosion:
+		return
+	var rocket: Rocket = ROCKET_SCENE.instantiate()
+	rocket.visible = false
+	rocket.radius_scale = parent.explosion_radius_multiplier
+	parent.get_parent().add_child(rocket)
+	rocket.global_position = from
+	rocket.explode(from)

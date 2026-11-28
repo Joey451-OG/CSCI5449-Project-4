@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://ckssaij2hws55" path="res://scenes/PlayerController.tscn" id="1_glv2v"]
 [ext_resource type="Script" uid="uid://daynb76lbtesl" path="res://scripts/gd/EnemySpawner.gd" id="2_uu6xs"]
 [ext_resource type="PackedScene" path="res://scenes/HUD.tscn" id="6_hud"]
+[ext_resource type="PackedScene" path="res://scenes/UpgradeMenu.tscn" id="7_upgrades"]
 
 [node name="Node2D" type="Node2D" unique_id=1823363954]
 
@@ -22,3 +23,5 @@ MIN_DISTANCE_FROM_PLAYER = 10.0
 metadata/_custom_type_script = "uid://daynb76lbtesl"
 
 [node name="HUD" parent="." unique_id=1850768496 instance=ExtResource("6_hud")]
+
+[node name="UpgradeMenu" parent="." instance=ExtResource("7_upgrades")]

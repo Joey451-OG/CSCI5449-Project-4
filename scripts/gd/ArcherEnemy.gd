@@ -5,6 +5,8 @@ extends BaseEnemy
 @export var PREFERRED_DISTANCE := 300.0
 @export var FLEE_DISTANCE := 150.0
 
+const ARROW_SCENE := preload("res://scenes/Arrow.tscn")
+
 func _process(_delta: float) -> void:
 	if Engine.is_editor_hint():
 		queue_redraw()
@@ -38,6 +40,12 @@ func _apply_movement() -> void:
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, SPEED)
 
+## Fires an arrow at the player's current position; damage is only dealt if it hits.
 func _perform_attack() -> void:
-	if _player != null:
-		_player.take_damage(ATTACK_DAMAGE)
+	if _player == null:
+		return
+	sprite.flip_h = _player.global_position.x < global_position.x
+	var arrow := ARROW_SCENE.instantiate() as Arrow
+	# Added to the archer's parent so the arrow flies independently of the archer.
+	get_parent().add_child(arrow)
+	arrow.launch(global_position, _player.global_position - global_position, ATTACK_DAMAGE)
