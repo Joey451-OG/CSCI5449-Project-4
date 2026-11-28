@@ -21,6 +21,11 @@ func _process(_delta: float) -> void:
 			if sprite != null:
 				sprite.stop()
 
+func _draw_debug_circles() -> void:
+	super()
+	draw_arc(Vector2.ZERO, PREFERRED_DISTANCE, 0.0, TAU, 64, Color.CYAN, 2.0)
+	draw_arc(Vector2.ZERO, FLEE_DISTANCE, 0.0, TAU, 64, Color.ORANGE, 2.0)
+
 func _apply_movement() -> void:
 	if _player == null or current_state == STATE.IDLE or current_state == STATE.DEAD:
 		velocity = velocity.move_toward(Vector2.ZERO, SPEED)

@@ -8,6 +8,11 @@ extends CharacterBody2D
 @export var ATTACK_RANGE := 60.0
 @export var ATTACK_DAMAGE := 10.0
 @export var ATTACK_COOLDOWN := 1.5
+## Draw the range circles in-game (they are always drawn in the editor).
+@export var SHOW_DEBUG_CIRCLES := false:
+	set(value):
+		SHOW_DEBUG_CIRCLES = value
+		queue_redraw()
 
 enum STATE { IDLE, MOVING, ATTACKING, DEAD }
 
@@ -33,8 +38,12 @@ func _update_health_bar() -> void:
 		_health_bar.set_ratio(health / MAX_HEALTH)
 
 func _draw() -> void:
-	if not Engine.is_editor_hint():
+	if not Engine.is_editor_hint() and not SHOW_DEBUG_CIRCLES:
 		return
+	_draw_debug_circles()
+
+## Override in subclasses (call super()) to add extra range circles.
+func _draw_debug_circles() -> void:
 	draw_arc(Vector2.ZERO, ATTACK_RANGE, 0.0, TAU, 64, Color.RED, 2.0)
 	draw_arc(Vector2.ZERO, DETECT_RANGE, 0.0, TAU, 64, Color.GREEN, 2.0)
 

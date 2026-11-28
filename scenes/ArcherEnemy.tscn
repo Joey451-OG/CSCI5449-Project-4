@@ -10,10 +10,12 @@ size = Vector2(50, 70)
 [node name="ArcherEnemy" type="CharacterBody2D" unique_id=1271978123]
 motion_mode = 1
 script = ExtResource("1_archer")
+PREFERRED_DISTANCE = 670.0
+FLEE_DISTANCE = 400.0
 SPEED = 70.0
 MAX_HEALTH = 70.0
 DETECT_RANGE = 900.0
-ATTACK_RANGE = 600.0
+ATTACK_RANGE = 700.0
 ATTACK_DAMAGE = 15.0
 ATTACK_COOLDOWN = 2.0
 
@@ -22,7 +24,7 @@ scale = Vector2(2, 2)
 sprite_frames = ExtResource("2_archer")
 animation = &"Idle"
 autoplay = "Idle"
-frame_progress = 0.95827633
+frame_progress = 0.22745913
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1562041248]
 shape = SubResource("RectangleShape2D_archer")

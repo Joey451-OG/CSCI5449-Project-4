@@ -1,8 +1,10 @@
 [gd_scene format=3 uid="uid://dfydh0eie7ex3"]
 
 [ext_resource type="PackedScene" uid="uid://ckssaij2hws55" path="res://scenes/PlayerController.tscn" id="1_glv2v"]
-[ext_resource type="PackedScene" uid="uid://dgq8x05lar0bc" path="res://scenes/ArcherEnemy.tscn" id="2_r0du0"]
-[ext_resource type="PackedScene" uid="uid://ctv3sj0xf6nbh" path="res://scenes/PawnEnemy.tscn" id="3_cm0pq"]
+[ext_resource type="Script" uid="uid://daynb76lbtesl" path="res://scripts/gd/EnemySpawner.gd" id="2_uu6xs"]
+[ext_resource type="PackedScene" uid="uid://d7khisw3c7y6" path="res://scenes/LancerEnemy.tscn" id="3_fos0i"]
+[ext_resource type="PackedScene" uid="uid://cb4nr71w0aqmd" path="res://scenes/MonkEnemy.tscn" id="4_3dxm6"]
+[ext_resource type="PackedScene" uid="uid://ctv3sj0xf6nbh" path="res://scenes/PawnEnemy.tscn" id="5_lgr22"]
 
 [node name="Node2D" type="Node2D" unique_id=1823363954]
 
@@ -12,12 +14,23 @@ position = Vector2(254, 349)
 [node name="Camera2D" type="Camera2D" parent="." unique_id=121785066]
 zoom = Vector2(0.4, 0.4)
 
-[node name="ArcherEnemy" parent="." unique_id=893547965 instance=ExtResource("2_r0du0")]
-position = Vector2(976, -48)
+[node name="EnemySpawner" type="Node2D" parent="." unique_id=642088087]
+script = ExtResource("2_uu6xs")
+LANCER_COUNT = 3
+ARCHER_COUNT = 3
+MONK_COUNT = 3
+SPAWN_RADIUS = 900.0
+MIN_DISTANCE_FROM_PLAYER = 10.0
+metadata/_custom_type_script = "uid://daynb76lbtesl"
 
-[node name="ArcherEnemy2" parent="." unique_id=224262464 instance=ExtResource("2_r0du0")]
-position = Vector2(-631, -67)
+[node name="LancerEnemy" parent="." unique_id=1751793996 instance=ExtResource("3_fos0i")]
+position = Vector2(-313, -192)
+ATTACK_RANGE = 200.0
 
-[node name="PawnEnemy" parent="." unique_id=368839195 instance=ExtResource("3_cm0pq")]
-position = Vector2(165, 61)
-ATTACK_RANGE = 120.0
+[node name="MonkEnemy" parent="." unique_id=1424575382 instance=ExtResource("4_3dxm6")]
+position = Vector2(537, -200)
+HEAL_AOE_RADIUS = null
+ATTACK_RANGE = 400.0
+
+[node name="PawnEnemy" parent="." unique_id=690947499 instance=ExtResource("5_lgr22")]
+position = Vector2(-370, 485)
