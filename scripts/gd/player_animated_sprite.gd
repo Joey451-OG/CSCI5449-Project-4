@@ -31,6 +31,10 @@ func _process(_delta: float) -> void:
 	else:
 		_shooting = false
 
+	# The shoot animation speeds up/slows down with the fire rate so it always lasts
+	# exactly one fire cooldown (see Player.get_fire_cooldown()).
+	speed_scale = maxf(parent.fire_rate_multiplier, 0.001) if anim == &"shoot" else 1.0
+
 	if anim == &"death":
 		# Non-looping: play() on a finished animation restarts it, so only start it once.
 		if animation != anim:

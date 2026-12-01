@@ -25,6 +25,9 @@ var rocket_spread_degrees := 0.0
 var rocket_size_multiplier := 1.0
 var rocket_damage_multiplier := 1.0
 var dash_leaves_explosion := false
+## Shots per second relative to the base rate. The base cooldown is the length of the
+## "shoot" animation, and the animation plays this much faster, so the two always match.
+var fire_rate_multiplier := 1.0
 
 @onready var player_sprite: AnimatedSprite2D = $PlayerSprite
 
@@ -48,6 +51,7 @@ var current_state : STATE = STATE.IDLE
 var bazooka_state : STATE = STATE.IDLE
 var isLookingRight : bool = true
 var _seen_dash_inputs := 0
+var _fire_cooldown_left := 0.0
 var _dash_dir := Vector2.ZERO
 var _dash_time_left := 0.0
 var _dash_start := Vector2.ZERO
@@ -108,6 +112,20 @@ func _emit_health_changed() -> void:
 	# Sends INF while dashing; the HUD shows it as infinite.
 	GSharedBus.player_health_changed.emit(health, MAX_HEALTH)
 
+## Seconds between shots: the "shoot" animation's length divided by fire_rate_multiplier.
+## player_animated_sprite.gd plays the animation at fire_rate_multiplier speed to match.
+func get_fire_cooldown() -> float:
+	var frames := player_sprite.sprite_frames
+	if frames == null or not frames.has_animation(&"shoot"):
+		return 0.0
+	var speed := frames.get_animation_speed(&"shoot")
+	if speed <= 0.0:
+		return 0.0
+	var total_duration := 0.0
+	for i in frames.get_frame_count(&"shoot"):
+		total_duration += frames.get_frame_duration(&"shoot", i)
+	return total_duration / speed / maxf(fire_rate_multiplier, 0.001)
+
 ## True for the whole dash (health is INF). Arrows pass through the player while this is true.
 func is_invulnerable() -> bool:
 	return _invulnerable
@@ -150,7 +168,9 @@ func _die() -> void:
 func _process(delta: float) -> void:
 	if current_state == STATE.DEAD:
 		return
-	if Input.is_action_just_pressed("Fire"):
+	_fire_cooldown_left = maxf(_fire_cooldown_left - delta, 0.0)
+	if Input.is_action_just_pressed("Fire") and _fire_cooldown_left <= 0.0:
+		_fire_cooldown_left = get_fire_cooldown()
 		bazooka_state = STATE.FIRING
 		fired.emit()
 	

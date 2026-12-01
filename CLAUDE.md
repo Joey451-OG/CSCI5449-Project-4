@@ -22,6 +22,8 @@ Godot 4.7 2D game ("Billy-Bufords-Beautiful-Big-Bazooka"). Run via the Godot edi
 
 **Game Over** (`scenes/GameOverMenu.tscn`, `scripts/gd/GameOverMenu.gd`, instanced in `Main.tscn`): on `GSharedBus.player_died` it waits `SHOW_DELAY` seconds for the death animation, pauses the tree, and offers Restart (`GGameManager.restart_game()`, which reloads the scene and calls `start_waves()` again) or Quit.
 
+**Fire rate** (`PlayerController.gd`): the cooldown between shots is the length of the player's `shoot` animation (frames ÷ speed in `sprite_frames/player_character.tres`) divided by `fire_rate_multiplier`. `player_animated_sprite.gd` sets `speed_scale = fire_rate_multiplier` while `shoot` plays, so the animation always lasts exactly one cooldown. Upgrades change fire rate via `fire_rate_multiplier`; change the base rate by editing the animation's speed/frames.
+
 **Dash system** (`PlayerController.gd`):
 - Requires `DASH_INPUTS_NEEDED` presses of the `Dash` action (spacebar) while moving.
 - `_dash_time_left` counts down from `DASH_ANIMATION_LENGTH_IN_SECONDS`. Elapsed time is derived as `DASH_ANIMATION_LENGTH_IN_SECONDS - _dash_time_left`.

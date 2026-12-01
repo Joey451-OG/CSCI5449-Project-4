@@ -6,8 +6,9 @@
 [ext_resource type="Script" uid="uid://c4pxnpb233pl0" path="res://scripts/gd/Bazooka.gd" id="5_t6qk1"]
 [ext_resource type="Texture2D" uid="uid://crmf7n350onlt" path="res://sprites/Aim_Shadow.png" id="6_iqnxw"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_sj43t"]
-size = Vector2(129, 128)
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_t6qk1"]
+radius = 28.0
+height = 104.0
 
 [node name="PlayerController" type="CharacterBody2D" unique_id=260106589]
 motion_mode = 1
@@ -17,15 +18,15 @@ DASH_SPEED = 1500
 [node name="PlayerSprite" type="AnimatedSprite2D" parent="." unique_id=948353050]
 scale = Vector2(6, 6)
 sprite_frames = ExtResource("2_awcob")
-animation = &"dash"
+animation = &"shoot"
 autoplay = "default"
-frame = 10
+frame = 19
 frame_progress = 1.0
 script = ExtResource("3_hkpaj")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=97514625]
-position = Vector2(0.5, 0)
-shape = SubResource("RectangleShape2D_sj43t")
+position = Vector2(9, 15)
+shape = SubResource("CapsuleShape2D_t6qk1")
 
 [node name="Bazooka" type="Marker2D" parent="." unique_id=1112001209]
 position = Vector2(204, 0)
