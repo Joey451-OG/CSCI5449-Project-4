@@ -12,6 +12,7 @@ size = Vector2(129, 128)
 [node name="PlayerController" type="CharacterBody2D" unique_id=260106589]
 motion_mode = 1
 script = ExtResource("1_awcob")
+DASH_SPEED = 1500
 
 [node name="PlayerSprite" type="AnimatedSprite2D" parent="." unique_id=948353050]
 scale = Vector2(6, 6)

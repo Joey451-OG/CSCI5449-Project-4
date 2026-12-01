@@ -9,6 +9,7 @@ var ALL_UPGRADES: Array[Upgrade] = [
 
 ## How many upgrades to offer after each cleared wave.
 const UPGRADE_CHOICES := 3
+const HEAL_ON_UPGRADE := 50
 
 var _spawner: EnemySpawner = null
 
@@ -40,6 +41,16 @@ func get_current_spawner() -> EnemySpawner:
 		if scene == node or scene.is_ancestor_of(node):
 			return node as EnemySpawner
 	return null
+
+
+## Reloads the current scene and starts the waves over (used by the Game Over screen).
+## Upgrades live on the Player node, so they reset with the scene.
+func restart_game() -> void:
+	get_tree().paused = false
+	_spawner = null
+	get_tree().reload_current_scene()
+	await get_tree().scene_changed
+	start_waves()
 
 
 ## Spawns one wave from the current scene's EnemySpawner. Returns the spawned enemies.
@@ -93,6 +104,7 @@ func _offer_upgrades(wave_number: int) -> void:
 	var player := get_player()
 	if player == null or player.current_state == Player.STATE.DEAD:
 		return
+	player.heal(HEAL_ON_UPGRADE)
 	var choices := get_available_upgrades()
 	choices.shuffle()
 	choices = choices.slice(0, UPGRADE_CHOICES)

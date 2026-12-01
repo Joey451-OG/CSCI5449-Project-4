@@ -1,0 +1,49 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://c5xuwlup7ueao"]
+
+[ext_resource type="Texture2D" uid="uid://c0a0867vqheef" path="res://sprites/RPG-Effects/Free/Part 17/837.png" id="1_sxshv"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vetmr"]
+atlas = ExtResource("1_sxshv")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ggbno"]
+atlas = ExtResource("1_sxshv")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x6pft"]
+atlas = ExtResource("1_sxshv")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ekdui"]
+atlas = ExtResource("1_sxshv")
+region = Rect2(384, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gpygf"]
+atlas = ExtResource("1_sxshv")
+region = Rect2(512, 0, 64, 64)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vetmr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ggbno")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x6pft")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ekdui")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gpygf")
+}, {
+"duration": 1.0,
+"texture": null
+}],
+"loop": 0,
+"name": &"default",
+"speed": 15.0
+}]

@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://daynb76lbtesl" path="res://scripts/gd/EnemySpawner.gd" id="2_uu6xs"]
 [ext_resource type="PackedScene" path="res://scenes/HUD.tscn" id="6_hud"]
 [ext_resource type="PackedScene" path="res://scenes/UpgradeMenu.tscn" id="7_upgrades"]
+[ext_resource type="PackedScene" path="res://scenes/GameOverMenu.tscn" id="8_gameover"]
 
 [node name="Node2D" type="Node2D" unique_id=1823363954]
 
@@ -19,9 +20,11 @@ LANCER_COUNT = 3
 ARCHER_COUNT = 3
 MONK_COUNT = 3
 SPAWN_RADIUS = 900.0
-MIN_DISTANCE_FROM_PLAYER = 10.0
+MIN_DISTANCE_FROM_PLAYER = 100.0
 metadata/_custom_type_script = "uid://daynb76lbtesl"
 
 [node name="HUD" parent="." unique_id=1850768496 instance=ExtResource("6_hud")]
 
-[node name="UpgradeMenu" parent="." instance=ExtResource("7_upgrades")]
+[node name="UpgradeMenu" parent="." unique_id=706567684 instance=ExtResource("7_upgrades")]
+
+[node name="GameOverMenu" parent="." instance=ExtResource("8_gameover")]

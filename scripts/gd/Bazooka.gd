@@ -21,7 +21,7 @@ var _lead_rocket: Rocket = null
 func _ready() -> void:
 	_orbit_radius = position.length()
 	_max_aim_radius = aim_shadow.position.length()
-	parent.dashed.connect(_on_player_dashed)
+	parent.dash_finished.connect(_on_player_dash_finished)
 
 
 func _process(_delta: float) -> void:
@@ -64,13 +64,8 @@ func _spawn_rocket() -> Rocket:
 	return rocket
 
 
-## Blast Bolt: a full-size explosion where the dash started.
-func _on_player_dashed(from: Vector2) -> void:
+## Blast Bolt: once the dash animation ends, a full-size explosion where the dash started.
+func _on_player_dash_finished(from: Vector2) -> void:
 	if not parent.dash_leaves_explosion:
 		return
-	var rocket: Rocket = ROCKET_SCENE.instantiate()
-	rocket.visible = false
-	rocket.radius_scale = parent.explosion_radius_multiplier
-	parent.get_parent().add_child(rocket)
-	rocket.global_position = from
-	rocket.explode(from)
+	Explosion.spawn(parent.get_parent(), from, parent.explosion_radius_multiplier)

@@ -5,6 +5,8 @@ extends CharacterBody2D
 signal fired
 ## Emitted when a dash starts, with the position it started from.
 signal dashed(from: Vector2)
+## Emitted when the dash animation finishes, with the position the dash started from.
+signal dash_finished(from: Vector2)
 
 @export var DASH_INPUTS_NEEDED := 2
 @export var DASH_SPEED := 1000
@@ -45,6 +47,7 @@ var isLookingRight : bool = true
 var _seen_dash_inputs := 0
 var _dash_dir := Vector2.ZERO
 var _dash_time_left := 0.0
+var _dash_start := Vector2.ZERO
 
 func _ready() -> void:
 	health = MAX_HEALTH
@@ -120,7 +123,8 @@ func _physics_process(delta: float) -> void:
 			_dash_dir = dir
 			_dash_time_left = DASH_ANIMATION_LENGTH_IN_SECONDS
 			current_state = STATE.DASHING
-			dashed.emit(global_position)
+			_dash_start = global_position
+			dashed.emit(_dash_start)
 
 	if current_state == STATE.DASHING:
 		var elapsed := DASH_ANIMATION_LENGTH_IN_SECONDS - _dash_time_left
@@ -134,6 +138,7 @@ func _physics_process(delta: float) -> void:
 		_dash_time_left -= delta
 		if _dash_time_left <= 0.0:
 			current_state = STATE.IDLE
+			dash_finished.emit(_dash_start)
 		
 	else:
 		

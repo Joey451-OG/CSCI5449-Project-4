@@ -17,7 +17,10 @@ Godot 4.7 2D game ("Billy-Bufords-Beautiful-Big-Bazooka"). Run via the Godot edi
 **Upgrades** (`scripts/gd/upgrades/`, data in `resources/upgrades/*.tres`):
 - All upgrades extend the `Upgrade` resource (`id`, `display_name`, `description`, `icon`, `max_stacks` where 0 = unlimited) and override `apply(player)`, which changes stat vars on `Player` (e.g. `explosion_radius_multiplier`, `rockets_per_shot`, `dash_leaves_explosion`).
 - `Player.add_upgrade()` applies one and emits `GSharedBus.upgrade_acquired`; upgrades in `Player.upgrades` set in the editor are applied on spawn. `GGameManager.ALL_UPGRADES` lists every upgrade; `give_upgrade()` / `get_available_upgrades()` are the entry points for game logic.
-- `Bazooka.gd` reads those stats when spawning rockets; `Rocket.gd` flies its own arc and applies `radius_scale` / `damage_scale` on explosion.
+- `Bazooka.gd` reads those stats when spawning rockets; `Rocket.gd` flies its own arc and on landing calls `Explosion.spawn()` with its `radius_scale` / `damage_scale`.
+- `scripts/gd/Explosion.gd` (root of `scenes/Explosion.tscn`, an `AnimatedSprite2D`) deals the damage once on spawn, plays its animation, then frees itself. Its range is half the frame width × the node's scale, so scaling the scene changes the blast radius (shown as an orange circle in the editor).
+
+**Game Over** (`scenes/GameOverMenu.tscn`, `scripts/gd/GameOverMenu.gd`, instanced in `Main.tscn`): on `GSharedBus.player_died` it waits `SHOW_DELAY` seconds for the death animation, pauses the tree, and offers Restart (`GGameManager.restart_game()`, which reloads the scene and calls `start_waves()` again) or Quit.
 
 **Dash system** (`PlayerController.gd`):
 - Requires `DASH_INPUTS_NEEDED` presses of the `Dash` action (spacebar) while moving.
