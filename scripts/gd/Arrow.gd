@@ -35,5 +35,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if body is BaseEnemy:
 		return
 	if body is Player:
+		if (body as Player).is_invulnerable():
+			return  # Dashing: fly straight through.
 		(body as Player).take_damage(damage)
 	queue_free()

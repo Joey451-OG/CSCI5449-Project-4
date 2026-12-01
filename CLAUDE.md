@@ -26,6 +26,8 @@ Godot 4.7 2D game ("Billy-Bufords-Beautiful-Big-Bazooka"). Run via the Godot edi
 - Requires `DASH_INPUTS_NEEDED` presses of the `Dash` action (spacebar) while moving.
 - `_dash_time_left` counts down from `DASH_ANIMATION_LENGTH_IN_SECONDS`. Elapsed time is derived as `DASH_ANIMATION_LENGTH_IN_SECONDS - _dash_time_left`.
 - Player velocity is only applied during the "empty" frames of the dash animation (frames `DASH_MOVE_START_FRAME` through `DASH_MOVE_END_FRAME`, inclusive); velocity is zeroed in the wind-up and recovery frames.
+- During those same blank frames the player phases through (gets a collision exception with) every `PhysicsBody2D` in a group listed in `PHASE_THROUGH_GROUPS` (default `["enemy"]`); everything else stays solid.
+- The player is invulnerable for the whole dash: `health` is set to `INF` and the real value is held in `_health_before_dash` (heals apply to it), then restored when the dash ends. The HUD is sent `INF` while dashing and shows it as `∞`; arrows pass through while `Player.is_invulnerable()` is true.
 - Frame timing is computed from `DASH_FRAME_COUNT` and `DASH_ANIMATION_LENGTH_IN_SECONDS` — adjust those constants if the animation changes.
 
 **Input actions** (defined in `project.godot`): `Left`, `Right`, `Up`, `Down` (WASD + arrow keys), `Dash` (spacebar).

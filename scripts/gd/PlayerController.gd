@@ -12,6 +12,9 @@ signal dash_finished(from: Vector2)
 @export var DASH_SPEED := 1000
 @export var SPEED = 300.0
 @export var MAX_HEALTH := 100.0
+## Groups the player can pass through during the dash's blank frames
+## (DASH_MOVE_START_FRAME..DASH_MOVE_END_FRAME). Anything not in one of these groups stays solid.
+@export var PHASE_THROUGH_GROUPS: Array[StringName] = [&"enemy"]
 ## Upgrades the player owns. Any set here in the editor are applied on spawn (handy for testing).
 @export var upgrades: Array[Upgrade] = []
 
@@ -48,6 +51,11 @@ var _seen_dash_inputs := 0
 var _dash_dir := Vector2.ZERO
 var _dash_time_left := 0.0
 var _dash_start := Vector2.ZERO
+## True for the whole dash: health is INF and the real value is kept in _health_before_dash.
+var _invulnerable := false
+var _health_before_dash := 0.0
+## Bodies given a collision exception while phasing; cleared when phasing ends.
+var _phased_bodies: Array[PhysicsBody2D] = []
 
 func _ready() -> void:
 	health = MAX_HEALTH
@@ -89,11 +97,49 @@ func take_damage(amount: float) -> void:
 func heal(amount: float) -> void:
 	if current_state == STATE.DEAD:
 		return
-	health = minf(health + amount, MAX_HEALTH)
+	if _invulnerable:
+		# Heal the real health, not the temporary INF.
+		_health_before_dash = minf(_health_before_dash + amount, MAX_HEALTH)
+	else:
+		health = minf(health + amount, MAX_HEALTH)
 	_emit_health_changed()
 
 func _emit_health_changed() -> void:
+	# Sends INF while dashing; the HUD shows it as infinite.
 	GSharedBus.player_health_changed.emit(health, MAX_HEALTH)
+
+## True for the whole dash (health is INF). Arrows pass through the player while this is true.
+func is_invulnerable() -> bool:
+	return _invulnerable
+
+## Dash invulnerability: health is set to INF for the whole dash, then restored.
+func _set_invulnerable(on: bool) -> void:
+	if on == _invulnerable:
+		return
+	if on:
+		_health_before_dash = health
+		health = INF
+	else:
+		health = _health_before_dash
+	_invulnerable = on
+	_emit_health_changed()
+
+## Turns collision with every body in PHASE_THROUGH_GROUPS off (on = true) or back on.
+func _set_phasing(on: bool) -> void:
+	var phasing := not _phased_bodies.is_empty()
+	if on == phasing:
+		return
+	if on:
+		for group: StringName in PHASE_THROUGH_GROUPS:
+			for node: Node in get_tree().get_nodes_in_group(group):
+				if node is PhysicsBody2D and node != self and not _phased_bodies.has(node):
+					add_collision_exception_with(node)
+					_phased_bodies.append(node)
+	else:
+		for body: PhysicsBody2D in _phased_bodies:
+			if is_instance_valid(body):
+				remove_collision_exception_with(body)
+		_phased_bodies.clear()
 
 func _die() -> void:
 	current_state = STATE.DEAD
@@ -124,6 +170,7 @@ func _physics_process(delta: float) -> void:
 			_dash_time_left = DASH_ANIMATION_LENGTH_IN_SECONDS
 			current_state = STATE.DASHING
 			_dash_start = global_position
+			_set_invulnerable(true)
 			dashed.emit(_dash_start)
 
 	if current_state == STATE.DASHING:
@@ -131,13 +178,17 @@ func _physics_process(delta: float) -> void:
 		var frame_duration := DASH_ANIMATION_LENGTH_IN_SECONDS / DASH_FRAME_COUNT
 		var move_start := DASH_MOVE_START_FRAME * frame_duration
 		var move_end := (DASH_MOVE_END_FRAME + 1) * frame_duration
-		if elapsed >= move_start and elapsed < move_end:
+		var in_blank_frames := elapsed >= move_start and elapsed < move_end
+		_set_phasing(in_blank_frames)
+		if in_blank_frames:
 			velocity = _dash_dir * DASH_SPEED
 		else:
 			velocity = Vector2.ZERO
 		_dash_time_left -= delta
 		if _dash_time_left <= 0.0:
 			current_state = STATE.IDLE
+			_set_phasing(false)
+			_set_invulnerable(false)
 			dash_finished.emit(_dash_start)
 		
 	else:

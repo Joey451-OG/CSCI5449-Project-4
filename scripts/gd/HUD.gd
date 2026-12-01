@@ -11,5 +11,10 @@ func _ready() -> void:
 
 func _on_player_health_changed(health: float, max_health: float) -> void:
 	health_bar.max_value = max_health
+	if is_inf(health):
+		# Player is invulnerable (dashing).
+		health_bar.value = max_health
+		health_label.text = "∞ / %d" % ceili(max_health)
+		return
 	health_bar.value = health
 	health_label.text = "%d / %d" % [ceili(health), ceili(max_health)]
