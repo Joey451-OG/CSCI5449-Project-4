@@ -5,6 +5,7 @@ var ALL_UPGRADES: Array[Upgrade] = [
 	preload("res://resources/upgrades/bigger_booms.tres"),
 	preload("res://resources/upgrades/buckshot_bazooka.tres"),
 	preload("res://resources/upgrades/blast_bolt.tres"),
+	preload("res://resources/upgrades/bigger_bolt.tres"),
 ]
 
 ## How many upgrades to offer after each cleared wave.

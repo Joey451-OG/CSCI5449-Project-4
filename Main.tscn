@@ -27,4 +27,4 @@ metadata/_custom_type_script = "uid://daynb76lbtesl"
 
 [node name="UpgradeMenu" parent="." unique_id=706567684 instance=ExtResource("7_upgrades")]
 
-[node name="GameOverMenu" parent="." instance=ExtResource("8_gameover")]
+[node name="GameOverMenu" parent="." unique_id=905841517 instance=ExtResource("8_gameover")]
