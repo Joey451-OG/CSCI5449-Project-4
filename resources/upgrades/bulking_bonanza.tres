@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BulkingBonanzaUpgrade" format=3 uid="uid://bskwxe5227m34"]
+
+[ext_resource type="Script" uid="uid://0gs5egsowa71" path="res://scripts/gd/upgrades/BulkingBonanzaUpgrade.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"bulking_bonanza"
+display_name = "Bulking Bonanza"
+description = "Billy bulks up big... but so do the baddies."
+max_stacks = 0
+affects_enemies = true

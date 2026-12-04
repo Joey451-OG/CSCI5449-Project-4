@@ -87,6 +87,12 @@ func add_upgrade(upgrade: Upgrade) -> bool:
 		return false
 	upgrades.append(upgrade)
 	upgrade.apply(self)
+	# Enemies already alive get it now; ones spawned later apply it in BaseEnemy._ready().
+	if upgrade.affects_enemies:
+		for node: Node in get_tree().get_nodes_in_group("enemy"):
+			var enemy := node as BaseEnemy
+			if enemy != null and enemy.current_state != BaseEnemy.STATE.DEAD:
+				upgrade.apply_to_enemy(enemy)
 	GSharedBus.upgrade_acquired.emit(upgrade)
 	return true
 

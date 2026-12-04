@@ -52,8 +52,18 @@ func _ready() -> void:
 		return
 	health = MAX_HEALTH
 	add_to_group("enemy")
+	_apply_player_upgrades()
 	_stop_wandering()
 	_update_health_bar()
+
+## Applies the enemy side of the player's upgrades that have affects_enemies set.
+func _apply_player_upgrades() -> void:
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if player == null:
+		return
+	for upgrade: Upgrade in player.upgrades:
+		if upgrade != null and upgrade.affects_enemies:
+			upgrade.apply_to_enemy(self)
 
 func _update_health_bar() -> void:
 	if _health_bar != null and _health_bar.has_method("set_ratio"):
