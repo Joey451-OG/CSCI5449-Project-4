@@ -32,6 +32,11 @@ extends CharacterBody2D
 @export var WANDER_GROUP_DISTANCE := 0.0
 ## Within this much of WANDER_GROUP_DISTANCE, wander moves are fully random so the group doesn't pile up.
 @export var WANDER_GROUP_TOLERANCE := 100.0
+## Roughly how many seconds of wandering it takes to drift into DETECT_RANGE of the player
+## (and start chasing), however far away the enemy starts. Each wander move leans toward the
+## player just enough to stay on schedule; when behind, the enemy also pauses less and then
+## moves faster (up to SPEED). Restarts whenever the enemy goes back to wandering. 0 = no pull.
+@export var SECONDS_TO_WANDER_TO_PLAYER := 10.0
 
 enum STATE { IDLE, MOVING, ATTACKING, DEAD }
 
@@ -42,6 +47,11 @@ var _player: Player = null
 var _health_bar: Node2D = null
 var _wander_dir := Vector2.ZERO
 var _wander_timer := 0.0
+## Seconds spent wandering since the enemy last chased/attacked (or spawned).
+var _wander_time := 0.0
+## Speed of the current wander move, and how much to shorten the next pause (1 = normal).
+var _wander_speed := 0.0
+var _wander_pause_scale := 1.0
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 
@@ -100,24 +110,67 @@ func is_wandering() -> bool:
 
 ## Alternates between standing still and short moves in a random direction.
 func _apply_wander(delta: float) -> void:
+	_wander_time += delta
 	_wander_timer -= delta
 	if _wander_timer <= 0.0:
-		if _wander_dir == Vector2.ZERO:
-			_wander_dir = _pick_wander_direction()
-			_wander_timer = randf_range(WANDER_MOVE_MIN, WANDER_MOVE_MAX)
+		if _wander_dir == Vector2.ZERO or _wander_pause_scale <= 0.0:
+			_start_wander_move()
 		else:
 			_wander_dir = Vector2.ZERO
-			_wander_timer = randf_range(WANDER_PAUSE_MIN, WANDER_PAUSE_MAX)
-	velocity = _wander_dir * SPEED * WANDER_SPEED_SCALE
+			_wander_timer = randf_range(WANDER_PAUSE_MIN, WANDER_PAUSE_MAX) * _wander_pause_scale
+	velocity = _wander_dir * _wander_speed
 
 ## Ends any wander move and starts a pause, so wandering resumes after a rest.
+## Also restarts the SECONDS_TO_WANDER_TO_PLAYER clock.
 func _stop_wandering() -> void:
 	_wander_dir = Vector2.ZERO
 	_wander_timer = randf_range(WANDER_PAUSE_MIN, WANDER_PAUSE_MAX)
+	_wander_time = 0.0
+	_wander_pause_scale = 1.0
+
+## Picks the next wander move. Works out the average speed needed to drift into DETECT_RANGE
+## of the player by SECONDS_TO_WANDER_TO_PLAYER, then leans the move toward the player
+## (and, if that isn't enough, shortens pauses and speeds up) to hit it.
+func _start_wander_move() -> void:
+	var dir := _pick_group_wander_direction()
+	var base_speed := SPEED * WANDER_SPEED_SCALE
+	var pull := 0.0
+	_wander_speed = base_speed
+	_wander_pause_scale = 1.0
+	_wander_timer = randf_range(WANDER_MOVE_MIN, WANDER_MOVE_MAX)
+
+	var to_player := Vector2.ZERO
+	if _player != null and _player.current_state != Player.STATE.DEAD:
+		to_player = _player.global_position - global_position
+	if SECONDS_TO_WANDER_TO_PLAYER > 0.0 and base_speed > 0.0 and not to_player.is_zero_approx():
+		# Aim a bit inside DETECT_RANGE so the enemy actually crosses it.
+		var dist_left := maxf(to_player.length() - DETECT_RANGE * 0.8, 0.0)
+		var time_left := maxf(SECONDS_TO_WANDER_TO_PLAYER - _wander_time, 0.5)
+		var needed := dist_left / time_left  # Average px/s toward the player.
+		var avg_move := (WANDER_MOVE_MIN + WANDER_MOVE_MAX) * 0.5
+		var avg_pause := (WANDER_PAUSE_MIN + WANDER_PAUSE_MAX) * 0.5
+		var duty := avg_move / maxf(avg_move + avg_pause, 0.001)  # Fraction of time moving.
+		if needed <= base_speed * duty:
+			# Leaning toward the player is enough.
+			pull = needed / (base_speed * duty)
+		else:
+			pull = 1.0
+			var needed_duty := needed / base_speed
+			if needed_duty < 1.0 and avg_pause > 0.0:
+				# Walk straight at them and pause less.
+				_wander_pause_scale = avg_move * (1.0 - needed_duty) / needed_duty / avg_pause
+			else:
+				# Still behind: no pauses, and move faster (up to SPEED).
+				_wander_pause_scale = 0.0
+				_wander_speed = minf(needed, SPEED)
+	if pull > 0.0:
+		var blended := dir.lerp(to_player.normalized(), pull)
+		dir = to_player.normalized() if blended.is_zero_approx() else blended.normalized()
+	_wander_dir = dir
 
 ## Random direction nudged toward (or away from) the center of nearby allies, so each
 ## enemy slowly settles about WANDER_GROUP_DISTANCE from the middle of the group.
-func _pick_wander_direction() -> Vector2:
+func _pick_group_wander_direction() -> Vector2:
 	var dir := Vector2.from_angle(randf() * TAU)
 	var sum := Vector2.ZERO
 	var count := 0
