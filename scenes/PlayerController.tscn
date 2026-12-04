@@ -18,9 +18,9 @@ DASH_SPEED = 1500
 [node name="PlayerSprite" type="AnimatedSprite2D" parent="." unique_id=948353050]
 scale = Vector2(6, 6)
 sprite_frames = ExtResource("2_awcob")
-animation = &"shoot"
+animation = &"hurt"
 autoplay = "default"
-frame = 19
+frame = 5
 frame_progress = 1.0
 script = ExtResource("3_hkpaj")
 

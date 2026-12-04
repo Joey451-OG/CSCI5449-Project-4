@@ -7,6 +7,8 @@ signal fired
 signal dashed(from: Vector2)
 ## Emitted when the dash animation finishes, with the position the dash started from.
 signal dash_finished(from: Vector2)
+## Emitted when the player takes damage and starts the "hurt" animation / invulnerability.
+signal hurt
 
 @export var DASH_INPUTS_NEEDED := 2
 @export var DASH_SPEED := 1000
@@ -55,7 +57,9 @@ var _fire_cooldown_left := 0.0
 var _dash_dir := Vector2.ZERO
 var _dash_time_left := 0.0
 var _dash_start := Vector2.ZERO
-## True for the whole dash: health is INF and the real value is kept in _health_before_dash.
+## Seconds left in the "hurt" animation; the player is invulnerable while this is above 0.
+var _hurt_time_left := 0.0
+## True while dashing or hurt: health is INF and the real value is kept in _health_before_dash.
 var _invulnerable := false
 var _health_before_dash := 0.0
 ## Bodies given a collision exception while phasing; cleared when phasing ends.
@@ -97,12 +101,18 @@ func add_upgrade(upgrade: Upgrade) -> bool:
 	return true
 
 func take_damage(amount: float) -> void:
-	if current_state == STATE.DEAD:
+	if current_state == STATE.DEAD or _invulnerable:
 		return
 	health = maxf(health - amount, 0.0)
 	_emit_health_changed()
 	if health <= 0.0:
 		_die()
+		return
+	# Invulnerable for the length of the "hurt" animation.
+	_hurt_time_left = _get_animation_length(&"hurt")
+	if _hurt_time_left > 0.0:
+		_update_invulnerability()
+		hurt.emit()
 
 func heal(amount: float) -> void:
 	if current_state == STATE.DEAD:
@@ -121,22 +131,34 @@ func _emit_health_changed() -> void:
 ## Seconds between shots: the "shoot" animation's length divided by fire_rate_multiplier.
 ## player_animated_sprite.gd plays the animation at fire_rate_multiplier speed to match.
 func get_fire_cooldown() -> float:
+	return _get_animation_length(&"shoot") / maxf(fire_rate_multiplier, 0.001)
+
+## Length in seconds of one of the player's animations at normal speed (0 if it doesn't exist).
+func _get_animation_length(anim: StringName) -> float:
 	var frames := player_sprite.sprite_frames
-	if frames == null or not frames.has_animation(&"shoot"):
+	if frames == null or not frames.has_animation(anim):
 		return 0.0
-	var speed := frames.get_animation_speed(&"shoot")
+	var speed := frames.get_animation_speed(anim)
 	if speed <= 0.0:
 		return 0.0
 	var total_duration := 0.0
-	for i in frames.get_frame_count(&"shoot"):
-		total_duration += frames.get_frame_duration(&"shoot", i)
-	return total_duration / speed / maxf(fire_rate_multiplier, 0.001)
+	for i in frames.get_frame_count(anim):
+		total_duration += frames.get_frame_duration(anim, i)
+	return total_duration / speed
 
-## True for the whole dash (health is INF). Arrows pass through the player while this is true.
+## True while the "hurt" animation is playing after taking damage.
+func is_hurt() -> bool:
+	return _hurt_time_left > 0.0
+
+## True while dashing or hurt (health is INF). Arrows pass through the player while this is true.
 func is_invulnerable() -> bool:
 	return _invulnerable
 
-## Dash invulnerability: health is set to INF for the whole dash, then restored.
+## Invulnerable while dashing or hurt.
+func _update_invulnerability() -> void:
+	_set_invulnerable(current_state == STATE.DASHING or is_hurt())
+
+## Invulnerability: health is set to INF, then restored when it ends.
 func _set_invulnerable(on: bool) -> void:
 	if on == _invulnerable:
 		return
@@ -184,6 +206,10 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if current_state == STATE.DEAD:
 		return
+	if _hurt_time_left > 0.0:
+		_hurt_time_left = maxf(_hurt_time_left - delta, 0.0)
+		if _hurt_time_left <= 0.0:
+			_update_invulnerability()
 	if Input.is_action_just_pressed("Dash"):
 		_seen_dash_inputs += 1
 
@@ -196,7 +222,7 @@ func _physics_process(delta: float) -> void:
 			_dash_time_left = DASH_ANIMATION_LENGTH_IN_SECONDS
 			current_state = STATE.DASHING
 			_dash_start = global_position
-			_set_invulnerable(true)
+			_update_invulnerability()
 			dashed.emit(_dash_start)
 
 	if current_state == STATE.DASHING:
@@ -214,7 +240,7 @@ func _physics_process(delta: float) -> void:
 		if _dash_time_left <= 0.0:
 			current_state = STATE.IDLE
 			_set_phasing(false)
-			_set_invulnerable(false)
+			_update_invulnerability()  # Stays on if the player is still hurt.
 			dash_finished.emit(_dash_start)
 		
 	else:

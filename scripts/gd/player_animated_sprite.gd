@@ -7,6 +7,7 @@ var _shooting := false
 
 func _ready() -> void:
 	parent.fired.connect(_on_fired)
+	parent.hurt.connect(_on_hurt)
 	animation_finished.connect(_on_animation_finished)
 
 
@@ -24,9 +25,11 @@ func _process(_delta: float) -> void:
 		parent.STATE.DEAD:
 			anim = &"death"
 
-	# Shooting overrides idle/walk; a dash or death cancels it.
+	# Hurt, then shooting, override idle/walk; a dash or death cancels shooting.
 	if parent.current_state == parent.STATE.IDLE or parent.current_state == parent.STATE.MOVING:
-		if _shooting:
+		if parent.is_hurt():
+			anim = &"hurt"
+		elif _shooting:
 			anim = &"shoot"
 	else:
 		_shooting = false
@@ -35,7 +38,7 @@ func _process(_delta: float) -> void:
 	# exactly one fire cooldown (see Player.get_fire_cooldown()).
 	speed_scale = maxf(parent.fire_rate_multiplier, 0.001) if anim == &"shoot" else 1.0
 
-	if anim == &"death":
+	if anim == &"death" or anim == &"hurt":
 		# Non-looping: play() on a finished animation restarts it, so only start it once.
 		if animation != anim:
 			play(anim)
@@ -47,6 +50,14 @@ func _on_fired() -> void:
 	_shooting = true
 	if animation == &"shoot":
 		stop()  # Rewind so a rapid second shot restarts the animation.
+
+
+func _on_hurt() -> void:
+	_shooting = false  # Getting hit cancels the shoot animation.
+	# Start from the first frame, even if a previous hurt animation is still showing.
+	speed_scale = 1.0
+	stop()
+	play(&"hurt")
 
 
 func _on_animation_finished() -> void:

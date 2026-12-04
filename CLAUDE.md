@@ -25,6 +25,8 @@ Godot 4.7 2D game ("Billy-Bufords-Beautiful-Big-Bazooka"). Run via the Godot edi
 
 **Fire rate** (`PlayerController.gd`): the cooldown between shots is the length of the player's `shoot` animation (frames ÷ speed in `sprite_frames/player_character.tres`) divided by `fire_rate_multiplier`. `player_animated_sprite.gd` sets `speed_scale = fire_rate_multiplier` while `shoot` plays, so the animation always lasts exactly one cooldown. Upgrades change fire rate via `fire_rate_multiplier`; change the base rate by editing the animation's speed/frames.
 
+**Hurt / i-frames** (`PlayerController.gd`): when `take_damage()` doesn't kill the player, `_hurt_time_left` is set to the length of the `hurt` animation and `hurt` is emitted; `player_animated_sprite.gd` plays `hurt` (over idle/walk/shoot). Invulnerability (health `INF`, HUD shows `∞`) is on whenever the player is dashing or hurt — always change it through `_update_invulnerability()`, never `_set_invulnerable()` directly, so ending a dash doesn't cancel hurt i-frames (or vice versa). Change the i-frame length by editing the `hurt` animation's speed/frames.
+
 **Dash system** (`PlayerController.gd`):
 - Requires `DASH_INPUTS_NEEDED` presses of the `Dash` action (spacebar) while moving.
 - `_dash_time_left` counts down from `DASH_ANIMATION_LENGTH_IN_SECONDS`. Elapsed time is derived as `DASH_ANIMATION_LENGTH_IN_SECONDS - _dash_time_left`.
@@ -35,7 +37,7 @@ Godot 4.7 2D game ("Billy-Bufords-Beautiful-Big-Bazooka"). Run via the Godot edi
 
 **Input actions** (defined in `project.godot`): `Left`, `Right`, `Up`, `Down` (WASD + arrow keys), `Dash` (spacebar).
 
-**Sprite frames** are stored as `.tres` resources in `sprite_frames/`. Animation names used: `default`, `walk`, `dash`, `shoot`, `death` (player).
+**Sprite frames** are stored as `.tres` resources in `sprite_frames/`. Animation names used: `default`, `walk`, `dash`, `shoot`, `hurt`, `death` (player).
 
 ## Motion mode
 
