@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://co046lx3qt487"]
 
-[ext_resource type="Script" path="res://scripts/gd/HUD.gd" id="1_hud"]
+[ext_resource type="Script" uid="uid://b5g63hcr821ge" path="res://scripts/gd/HUD.gd" id="1_hud"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
 bg_color = Color(0.15, 0.1, 0.1, 0.85)
@@ -26,10 +26,10 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[node name="HUD" type="CanvasLayer"]
+[node name="HUD" type="CanvasLayer" unique_id=460044476]
 script = ExtResource("1_hud")
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="Margin" type="MarginContainer" parent="." unique_id=1850811771]
 offset_right = 360.0
 offset_bottom = 72.0
 theme_override_constants/margin_left = 16
@@ -37,7 +37,7 @@ theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 16
 
-[node name="HealthBar" type="ProgressBar" parent="Margin"]
+[node name="HealthBar" type="ProgressBar" parent="Margin" unique_id=853342296]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 36)
 layout_mode = 2
@@ -46,7 +46,7 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_fill")
 value = 100.0
 show_percentage = false
 
-[node name="HealthLabel" type="Label" parent="Margin/HealthBar"]
+[node name="HealthLabel" type="Label" parent="Margin/HealthBar" unique_id=1371853553]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15

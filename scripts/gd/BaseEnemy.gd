@@ -8,6 +8,8 @@ extends CharacterBody2D
 @export var ATTACK_RANGE := 60.0
 @export var ATTACK_DAMAGE := 10.0
 @export var ATTACK_COOLDOWN := 1.5
+## Seconds the sprite takes to fade to black and fully transparent on death, before the enemy is freed.
+@export var DEATH_FADE_SECONDS := 1.0
 ## Draw the range circles in-game (they are always drawn in the editor).
 @export var SHOW_DEBUG_CIRCLES := false:
 	set(value):
@@ -264,5 +266,10 @@ func _die() -> void:
 	current_state = STATE.DEAD
 	velocity = Vector2.ZERO
 	set_physics_process(false)
-	await get_tree().create_timer(1.0).timeout
-	queue_free()
+	# Fade to black and to full transparency at the same time, then free the enemy.
+	if sprite == null:
+		queue_free()
+		return
+	var tween := create_tween()
+	tween.tween_property(sprite, "modulate", Color(0.0, 0.0, 0.0, 0.0), DEATH_FADE_SECONDS)
+	tween.tween_callback(queue_free)
