@@ -99,7 +99,8 @@ func _spawn_heal_effect(at: Vector2) -> void:
 		return
 	var effect := AnimatedSprite2D.new()
 	effect.sprite_frames = sprite.sprite_frames
-	effect.scale = sprite.scale
+	# Full-size scale, so a wounded (shrunken) Monk's heal effect isn't smaller.
+	effect.scale = _base_sprite_scale * size_multiplier
 	effect.z_index = 1
 	# Added to the monk's parent so the effect stays put if the monk moves or dies.
 	get_parent().add_child(effect)

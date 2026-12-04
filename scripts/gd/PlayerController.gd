@@ -20,6 +20,13 @@ signal hurt
 ## Upgrades the player owns. Any set here in the editor are applied on spawn (handy for testing).
 @export var upgrades: Array[Upgrade] = []
 
+@export_group("Size")
+## Sprite size at 0 health, as a fraction of full size: Billy shrinks as he takes damage.
+@export_range(0.1, 1.0) var MIN_HEALTH_SIZE := 0.6
+## Seconds to grow or shrink to the new size after taking damage or healing.
+@export var SIZE_TWEEN_SECONDS := 0.15
+@export_group("")
+
 # Stats changed by upgrades (see scripts/gd/upgrades/). Read by Bazooka.gd.
 var explosion_radius_multiplier := 1.0
 var rockets_per_shot := 1
@@ -30,6 +37,14 @@ var dash_leaves_explosion := false
 ## Shots per second relative to the base rate. The base cooldown is the length of the
 ## "shoot" animation, and the animation plays this much faster, so the two always match.
 var fire_rate_multiplier := 1.0
+## Overall size (Bulking Bonanza). Scales the sprite, hitbox and other children; change it
+## with set_size_multiplier(). Bigger also means easier to hit.
+var size_multiplier := 1.0
+## Editor [position, scale] of each child scaled by size_multiplier (not the sprite).
+var _base_child_transforms := {}
+## The sprite's editor scale, before health and size_multiplier are applied.
+var _base_sprite_scale := Vector2.ONE
+var _size_tween: Tween
 
 @onready var player_sprite: AnimatedSprite2D = $PlayerSprite
 ## Little "∞" above the player, shown while invulnerable (dashing or hurt).
@@ -70,11 +85,60 @@ var _phased_bodies: Array[PhysicsBody2D] = []
 func _ready() -> void:
 	health = MAX_HEALTH
 	add_to_group("player")
+	_capture_base_size()  # Before upgrades, which may change the size.
 	for upgrade: Upgrade in upgrades:
 		if upgrade != null:
 			upgrade.apply(self)
 	# Deferred so UI nodes that load after the player still get the starting value.
 	_emit_health_changed.call_deferred()
+
+func _capture_base_size() -> void:
+	_base_sprite_scale = player_sprite.scale
+	for child: Node in get_children():
+		# Shadows holds the aim shadow, which marks the target, not part of Billy.
+		# The sprite is sized separately (it also shrinks with health).
+		if child == player_sprite or child.name == &"Shadows":
+			continue
+		if child is Node2D or child is Control:
+			_base_child_transforms[child] = [child.get("position"), child.get("scale")]
+
+## Makes Billy bigger or smaller: sprite, hitbox, the ∞ icon, and the bazooka's orbit
+## (Bazooka.gd multiplies its orbit radius by size_multiplier).
+func set_size_multiplier(value: float) -> void:
+	size_multiplier = value
+	for key: Variant in _base_child_transforms:
+		if not is_instance_valid(key):
+			continue
+		var child := key as CanvasItem
+		var base: Array = _base_child_transforms[child]
+		child.set("position", base[0] * value)
+		child.set("scale", base[1] * value)
+	_update_sprite_size(true)
+
+## Health without the temporary INF used while invulnerable.
+func get_real_health() -> float:
+	return _health_before_dash if _invulnerable else health
+
+## Size relative to the editor size: size_multiplier times the health-based shrink.
+func get_current_size() -> float:
+	var ratio: float = clampf(get_real_health() / MAX_HEALTH, 0.0, 1.0) if MAX_HEALTH > 0.0 else 1.0
+	return size_multiplier * lerpf(MIN_HEALTH_SIZE, 1.0, ratio)
+
+## Movement speed multiplier from the current size (smaller = faster). Applies to walking and dashing.
+func get_speed_scale() -> float:
+	return SizeSpeed.speed_scale(get_current_size())
+
+## Scales the sprite to get_current_size() (tweened unless instant).
+func _update_sprite_size(instant := false) -> void:
+	var target := _base_sprite_scale * get_current_size()
+	if _size_tween != null:
+		_size_tween.kill()
+	if instant or SIZE_TWEEN_SECONDS <= 0.0 or not is_inside_tree():
+		player_sprite.scale = target
+		return
+	_size_tween = create_tween()
+	_size_tween.tween_property(player_sprite, "scale", target, SIZE_TWEEN_SECONDS) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 ## Number of times the player has taken the given upgrade.
 func upgrade_count(upgrade: Upgrade) -> int:
@@ -128,8 +192,9 @@ func heal(amount: float) -> void:
 
 func _emit_health_changed() -> void:
 	# Sends the real health (not the temporary INF) plus whether the player is invulnerable.
-	var real_health := _health_before_dash if _invulnerable else health
-	GSharedBus.player_health_changed.emit(real_health, MAX_HEALTH, _invulnerable)
+	GSharedBus.player_health_changed.emit(get_real_health(), MAX_HEALTH, _invulnerable)
+	# Every health change comes through here, so this keeps Billy's size in step with it.
+	_update_sprite_size()
 
 ## Seconds between shots: the "shoot" animation's length divided by fire_rate_multiplier.
 ## player_animated_sprite.gd plays the animation at fire_rate_multiplier speed to match.
@@ -269,5 +334,9 @@ func _physics_process(delta: float) -> void:
 			current_state = STATE.MOVING
 		else: 
 			current_state = STATE.IDLE
-		
+	
+	# Smaller Billy moves (and dashes) faster, bigger Billy slower. Scaled only for the move.
+	var speed_scale := get_speed_scale()
+	velocity *= speed_scale
 	move_and_slide()
+	velocity /= speed_scale

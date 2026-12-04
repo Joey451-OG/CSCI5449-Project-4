@@ -27,7 +27,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var to_mouse := get_global_mouse_position() - parent.global_position
 	var aim_dir := to_mouse.normalized()
-	position = aim_dir * _orbit_radius
+	position = aim_dir * _orbit_radius * parent.size_multiplier
 	rotation = aim_dir.angle()
 	# Land on the cursor, but no further than the max radius.
 	var aim_target := parent.global_position + to_mouse.limit_length(_max_aim_radius)
@@ -48,7 +48,9 @@ func _fire(aim_target: Vector2) -> void:
 	for i in count:
 		var angle := deg_to_rad((i - (count - 1) / 2.0) * parent.rocket_spread_degrees)
 		var rocket := _spawn_rocket()
-		rocket.launch(global_position, parent.global_position + offset.rotated(angle), rocket_duration, rocket_arc_height)
+		# Bigger rockets fly slower (smaller things move quickly, larger things slowly).
+		var duration := rocket_duration / SizeSpeed.speed_scale(parent.rocket_size_multiplier)
+		rocket.launch(global_position, parent.global_position + offset.rotated(angle), duration, rocket_arc_height)
 		if i == floori(count / 2.0):
 			_lead_rocket = rocket
 
