@@ -12,3 +12,6 @@ signal upgrade_acquired(upgrade: Upgrade)
 ## Emitted when a wave is cleared and the player should pick one of these upgrades.
 ## The game is paused until GGameManager.choose_upgrade() is called.
 signal upgrade_choices_offered(wave_number: int, choices: Array[Upgrade])
+## Emitted once per second of the countdown before each wave (number = 3, 2, 1).
+## seconds is how long this number stays up; the HUD fades it out over that time.
+signal wave_countdown_tick(number: int, seconds: float)

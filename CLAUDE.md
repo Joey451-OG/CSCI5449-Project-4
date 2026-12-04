@@ -27,6 +27,10 @@ Godot 4.7 2D game ("Billy-Bufords-Beautiful-Big-Bazooka"). Run via the Godot edi
 - `size_multiplier` (on both `Player` and `BaseEnemy`) is overall size from upgrades. Always change it with `set_size_multiplier()`, which scales children from their editor transforms captured in `_ready()`: the sprite, hitbox and Lancer spear tip, and the player's `∞` icon. The enemy health bar is moved but not resized, and the player's `Shadows` is left alone. `Bazooka.gd` multiplies its orbit radius by the player's `size_multiplier`.
 - Melee reach is `BaseEnemy.get_attack_range()` = `ATTACK_RANGE` × the enemy's size × the player's size, so a bulked-up Billy is easier to hit.
 
+**Wave countdown**: every wave (including the first) starts through `GGameManager._start_next_wave()`, which emits `GSharedBus.wave_countdown_tick(number, seconds)` for `COUNTDOWN_FROM`..1, one every `COUNTDOWN_STEP_SECONDS` (pauses with the tree), then spawns the wave. `HUD.gd` shows each number in `CountdownLabel` (center of the screen) and fades it to black and transparent at once, the same fade as enemy deaths. `_countdown_id` stops a countdown from before a restart from spawning into the new scene. Don't call `_spawner.spawn_wave()` directly to start a wave.
+
+**Pause menu** (`scenes/PauseMenu.tscn`, `scripts/gd/PauseMenu.gd`, instanced in `Main.tscn`): the `Pause` action (Esc / P) pauses the tree and offers Resume, Restart (`GGameManager.restart_game()`) or Quit; Pause again resumes. It only opens when the tree isn't already paused (so never over the upgrade menu or Game Over) and the player is alive.
+
 **Game Over** (`scenes/GameOverMenu.tscn`, `scripts/gd/GameOverMenu.gd`, instanced in `Main.tscn`): on `GSharedBus.player_died` it waits `SHOW_DELAY` seconds for the death animation, pauses the tree, and offers Restart (`GGameManager.restart_game()`, which reloads the scene and calls `start_waves()` again) or Quit.
 
 **Fire rate** (`PlayerController.gd`): the cooldown between shots is the length of the player's `shoot` animation (frames ÷ speed in `sprite_frames/player_character.tres`) divided by `fire_rate_multiplier`. `player_animated_sprite.gd` sets `speed_scale = fire_rate_multiplier` while `shoot` plays, so the animation always lasts exactly one cooldown. Upgrades change fire rate via `fire_rate_multiplier`; change the base rate by editing the animation's speed/frames.
@@ -41,7 +45,7 @@ Godot 4.7 2D game ("Billy-Bufords-Beautiful-Big-Bazooka"). Run via the Godot edi
 - The player is invulnerable for the whole dash: `health` is set to `INF` and the real value is held in `_health_before_dash` (heals apply to it), then restored when the dash ends. `player_health_changed` sends the real health plus an `invulnerable` flag, and the HUD label shows `∞` while it's set; arrows pass through while `Player.is_invulnerable()` is true.
 - Frame timing is computed from `DASH_FRAME_COUNT` and `DASH_ANIMATION_LENGTH_IN_SECONDS` — adjust those constants if the animation changes.
 
-**Input actions** (defined in `project.godot`): `Left`, `Right`, `Up`, `Down` (WASD + arrow keys), `Dash` (spacebar).
+**Input actions** (defined in `project.godot`): `Left`, `Right`, `Up`, `Down` (WASD + arrow keys), `Dash` (spacebar), `Fire`, `Pause` (Esc / P).
 
 **Sprite frames** are stored as `.tres` resources in `sprite_frames/`. Animation names used: `default`, `walk`, `dash`, `shoot`, `hurt`, `death` (player).
 
