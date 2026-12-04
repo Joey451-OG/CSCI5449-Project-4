@@ -32,6 +32,8 @@ var dash_leaves_explosion := false
 var fire_rate_multiplier := 1.0
 
 @onready var player_sprite: AnimatedSprite2D = $PlayerSprite
+## Little "∞" above the player, shown while invulnerable (dashing or hurt).
+@onready var invulnerable_icon: CanvasItem = $InvulnerableIcon
 
 var health: float
 
@@ -125,8 +127,9 @@ func heal(amount: float) -> void:
 	_emit_health_changed()
 
 func _emit_health_changed() -> void:
-	# Sends INF while dashing; the HUD shows it as infinite.
-	GSharedBus.player_health_changed.emit(health, MAX_HEALTH)
+	# Sends the real health (not the temporary INF) plus whether the player is invulnerable.
+	var real_health := _health_before_dash if _invulnerable else health
+	GSharedBus.player_health_changed.emit(real_health, MAX_HEALTH, _invulnerable)
 
 ## Seconds between shots: the "shoot" animation's length divided by fire_rate_multiplier.
 ## player_animated_sprite.gd plays the animation at fire_rate_multiplier speed to match.
@@ -168,6 +171,7 @@ func _set_invulnerable(on: bool) -> void:
 	else:
 		health = _health_before_dash
 	_invulnerable = on
+	invulnerable_icon.visible = on
 	_emit_health_changed()
 
 ## Turns collision with every body in PHASE_THROUGH_GROUPS off (on = true) or back on.

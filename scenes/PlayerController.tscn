@@ -10,6 +10,11 @@
 radius = 28.0
 height = 104.0
 
+[sub_resource type="LabelSettings" id="LabelSettings_sxshv"]
+font_size = 120
+outline_size = 15
+outline_color = Color(0, 0, 0, 1)
+
 [node name="PlayerController" type="CharacterBody2D" unique_id=260106589]
 motion_mode = 1
 script = ExtResource("1_awcob")
@@ -38,3 +43,18 @@ script = ExtResource("5_t6qk1")
 position = Vector2(634.00006, 0)
 scale = Vector2(5, 5)
 texture = ExtResource("6_iqnxw")
+
+[node name="InvulnerableIcon" type="Label" parent="." unique_id=1730452918]
+visible = false
+offset_left = -40.0
+offset_top = -193.0
+offset_right = 45.0
+offset_bottom = -28.0
+theme_override_colors/font_color = Color(1, 0.92, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 36
+text = "∞"
+label_settings = SubResource("LabelSettings_sxshv")
+horizontal_alignment = 1
+vertical_alignment = 1
