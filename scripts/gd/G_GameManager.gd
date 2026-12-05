@@ -16,6 +16,9 @@ const HEAL_ON_UPGRADE := 50
 const COUNTDOWN_FROM := 3
 ## Seconds each countdown number stays on screen.
 const COUNTDOWN_STEP_SECONDS := 1.0
+## Seconds between picking an upgrade and the countdown starting, so the upgrade
+## sound doesn't drown out the first countdown tick.
+const COUNTDOWN_DELAY_AFTER_UPGRADE := 0.5
 
 #region Sound effects
 ## Every sound effect in the game. Play one with GGameManager.play_sfx(GGameManager.Sfx.X).
@@ -28,6 +31,8 @@ enum Sfx {
 	UI_RESUME,
 	MONK_HEAL,
 	ARCHER_FIRE,
+	COUNTDOWN_TICK,
+	COUNTDOWN_GO,
 	PLAYER_DASH,
 	PLAYER_SHOOT,
 	EXPLOSION,
@@ -45,6 +50,10 @@ const SFX_PATHS := {
 	Sfx.UI_RESUME: SFX_DIR + "Confirm 1.wav",
 	Sfx.MONK_HEAL: SFX_DIR + "Bubble 1.wav",
 	Sfx.ARCHER_FIRE: SFX_DIR + "Blow 2.wav",
+	## Each wave-countdown number (3, 2, 1).
+	Sfx.COUNTDOWN_TICK: SFX_DIR + "Cancel 1.wav",
+	## The countdown reaching zero, as the wave spawns.
+	Sfx.COUNTDOWN_GO: SFX_DIR + "Confirm 1.wav",
 	Sfx.PLAYER_DASH: SFX_DIR + "Suck 1V2.wav",
 	Sfx.PLAYER_SHOOT: SFX_DIR + "Balloon Pop 1.wav",
 	Sfx.EXPLOSION: SFX_DIR + "Block Break 1.wav",
@@ -146,6 +155,11 @@ func give_upgrade(upgrade: Upgrade) -> bool:
 func choose_upgrade(upgrade: Upgrade) -> void:
 	give_upgrade(upgrade)
 	get_tree().paused = false
+	var id := _countdown_id
+	# process_always = false: the delay doesn't run while the tree is paused.
+	await get_tree().create_timer(COUNTDOWN_DELAY_AFTER_UPGRADE, false).timeout
+	if id != _countdown_id:
+		return  # The game restarted meanwhile.
 	_start_next_wave()
 
 
@@ -179,6 +193,7 @@ func _start_next_wave() -> void:
 	var id := _countdown_id
 	for number in range(COUNTDOWN_FROM, 0, -1):
 		GSharedBus.wave_countdown_tick.emit(number, COUNTDOWN_STEP_SECONDS)
+		play_sfx(Sfx.COUNTDOWN_TICK)
 		# process_always = false: the timer doesn't run while the tree is paused.
 		await get_tree().create_timer(COUNTDOWN_STEP_SECONDS, false).timeout
 		if id != _countdown_id:
@@ -188,6 +203,7 @@ func _start_next_wave() -> void:
 	var player := get_player()
 	if player == null or player.current_state == Player.STATE.DEAD:
 		return
+	play_sfx(Sfx.COUNTDOWN_GO)
 	_spawner.spawn_wave()
 
 

@@ -22,7 +22,7 @@ scale = Vector2(2, 2)
 sprite_frames = ExtResource("2_monk")
 animation = &"Idle"
 autoplay = "Idle"
-frame_progress = 0.79299664
+frame_progress = 0.7724547
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1238711893]
 position = Vector2(-1, 1)
