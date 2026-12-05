@@ -12,9 +12,9 @@ size = Vector2(64, 80)
 [node name="LancerEnemy" type="CharacterBody2D" unique_id=1782489632]
 motion_mode = 1
 script = ExtResource("1_lancer")
-SPEED = 110.0
+SPEED = 120.0
 MAX_HEALTH = 120.0
-ATTACK_RANGE = 280.0
+ATTACK_RANGE = 270.0
 ATTACK_DAMAGE = 20.0
 ATTACK_COOLDOWN = 1.2
 WANDER_GROUP_DISTANCE = 300.0
@@ -24,7 +24,7 @@ scale = Vector2(1.5, 1.5)
 sprite_frames = ExtResource("2_lancer")
 animation = &"Idle"
 autoplay = "Idle"
-frame_progress = 0.68293893
+frame_progress = 0.15366077
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=88560835]
 shape = SubResource("RectangleShape2D_lancer")
