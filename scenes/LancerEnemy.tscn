@@ -24,7 +24,7 @@ scale = Vector2(1.5, 1.5)
 sprite_frames = ExtResource("2_lancer")
 animation = &"Idle"
 autoplay = "Idle"
-frame_progress = 0.40851152
+frame_progress = 0.68293893
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=88560835]
 shape = SubResource("RectangleShape2D_lancer")

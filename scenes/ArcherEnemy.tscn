@@ -15,7 +15,7 @@ FLEE_DISTANCE = 400.0
 SPEED = 70.0
 MAX_HEALTH = 70.0
 DETECT_RANGE = 900.0
-ATTACK_RANGE = 700.0
+ATTACK_RANGE = 900.0
 ATTACK_DAMAGE = 15.0
 ATTACK_COOLDOWN = 2.0
 WANDER_GROUP_DISTANCE = 300.0
@@ -25,7 +25,7 @@ scale = Vector2(2, 2)
 sprite_frames = ExtResource("2_archer")
 animation = &"Idle"
 autoplay = "Idle"
-frame_progress = 0.28373787
+frame_progress = 0.027849127
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1562041248]
 position = Vector2(-4, -3)
