@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="BiggerBoltsUpgrade" format=3 uid="uid://bp4bpmjl6mblh"]
 
+[ext_resource type="Texture2D" uid="uid://bts6cp8pve8e3" path="res://sprites/Game-Icon-Pack-v1.4-PNG/padding/256px/white/2-items/paper-plane.png" id="1_0g3kk"]
 [ext_resource type="Script" uid="uid://2f0mjrgcj7in" path="res://scripts/gd/upgrades/BiggerBoltsUpgrade.gd" id="1_6fyol"]
 
 [resource]
@@ -7,4 +8,5 @@ script = ExtResource("1_6fyol")
 id = &"bigger_bolt"
 display_name = "Bigger Bolt"
 description = "Billy's bolts become bigger"
+icon = ExtResource("1_0g3kk")
 metadata/_custom_type_script = "uid://dvromsuw1752w"

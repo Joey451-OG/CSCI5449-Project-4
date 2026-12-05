@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="BulkingBonanzaUpgrade" format=3 uid="uid://bskwxe5227m34"]
 
+[ext_resource type="Texture2D" uid="uid://bpdb14syismpr" path="res://sprites/Game-Icon-Pack-v1.4-PNG/padding/256px/white/3-gear/warrior-chestplate-lv2.png" id="1_nx5ly"]
 [ext_resource type="Script" uid="uid://0gs5egsowa71" path="res://scripts/gd/upgrades/BulkingBonanzaUpgrade.gd" id="1_upgrade"]
 
 [resource]
@@ -7,5 +8,6 @@ script = ExtResource("1_upgrade")
 id = &"bulking_bonanza"
 display_name = "Bulking Bonanza"
 description = "Billy bulks up big... but so do the baddies."
+icon = ExtResource("1_nx5ly")
 max_stacks = 0
 affects_enemies = true

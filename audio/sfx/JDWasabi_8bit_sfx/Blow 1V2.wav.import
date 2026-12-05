@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://x16ogynh8w82"
+path="res://.godot/imported/Blow 1V2.wav-9b142f3038c3fab415eaa847a0175b38.sample"
+
+[deps]
+
+source_file="res://audio/sfx/JDWasabi_8bit_sfx/Blow 1V2.wav"
+dest_files=["res://.godot/imported/Blow 1V2.wav-9b142f3038c3fab415eaa847a0175b38.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

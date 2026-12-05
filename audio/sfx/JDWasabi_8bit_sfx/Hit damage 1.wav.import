@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://drmw6lnd5c3pg"
+path="res://.godot/imported/Hit damage 1.wav-91e285cd77335a8b8b775e7e4be71194.sample"
+
+[deps]
+
+source_file="res://audio/sfx/JDWasabi_8bit_sfx/Hit damage 1.wav"
+dest_files=["res://.godot/imported/Hit damage 1.wav-91e285cd77335a8b8b775e7e4be71194.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

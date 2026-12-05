@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bjaalp38cbh2a"
+path="res://.godot/imported/Fruit collect 1.wav-0e4d8ba9182eb58b41d940540ab516e9.sample"
+
+[deps]
+
+source_file="res://audio/sfx/JDWasabi_8bit_sfx/Fruit collect 1.wav"
+dest_files=["res://.godot/imported/Fruit collect 1.wav-0e4d8ba9182eb58b41d940540ab516e9.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

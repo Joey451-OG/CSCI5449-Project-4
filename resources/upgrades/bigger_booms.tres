@@ -1,10 +1,12 @@
-[gd_resource type="Resource" script_class="BiggerBoomsUpgrade" format=3]
+[gd_resource type="Resource" script_class="BiggerBoomsUpgrade" format=3 uid="uid://c0nc1oasohlvs"]
 
-[ext_resource type="Script" path="res://scripts/gd/upgrades/BiggerBoomsUpgrade.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" uid="uid://bq8grjkf7dbyq" path="res://sprites/Game-Icon-Pack-v1.4-PNG/padding/256px/white/7-vehicles/tyre.png" id="1_013xf"]
+[ext_resource type="Script" uid="uid://dhqcgx5mqp3af" path="res://scripts/gd/upgrades/BiggerBoomsUpgrade.gd" id="1_upgrade"]
 
 [resource]
 script = ExtResource("1_upgrade")
 id = &"bigger_booms"
 display_name = "Bigger Booms"
 description = "Billy's blasts become bodaciously bigger."
+icon = ExtResource("1_013xf")
 max_stacks = 0

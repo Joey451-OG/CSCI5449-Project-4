@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://b3i8rq5s6gwc3"
+path="res://.godot/imported/Block Break 2.wav-a7c5c5a668aafa0ffb74e29fe4223527.sample"
+
+[deps]
+
+source_file="res://audio/sfx/JDWasabi_8bit_sfx/Block Break 2.wav"
+dest_files=["res://.godot/imported/Block Break 2.wav-a7c5c5a668aafa0ffb74e29fe4223527.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

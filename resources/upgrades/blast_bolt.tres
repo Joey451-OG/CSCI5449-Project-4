@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="BlastBoltUpgrade" format=3]
+[gd_resource type="Resource" script_class="BlastBoltUpgrade" format=3 uid="uid://de4i7wxitrw83"]
 
-[ext_resource type="Script" path="res://scripts/gd/upgrades/BlastBoltUpgrade.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" uid="uid://bn4yl68dhrqdn" path="res://sprites/Game-Icon-Pack-v1.4-PNG/padding/256px/white/12-misc/loading-bars.png" id="1_0kidj"]
+[ext_resource type="Script" uid="uid://cudvcof5gb25t" path="res://scripts/gd/upgrades/BlastBoltUpgrade.gd" id="1_upgrade"]
 
 [resource]
 script = ExtResource("1_upgrade")
 id = &"blast_bolt"
 display_name = "Blast Bolt"
 description = "Bolting brings a boom behind Billy."
-max_stacks = 1
+icon = ExtResource("1_0kidj")
