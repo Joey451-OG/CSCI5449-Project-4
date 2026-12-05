@@ -63,5 +63,6 @@ func _make_card(upgrade: Upgrade) -> Button:
 
 
 func _on_card_pressed(upgrade: Upgrade) -> void:
+	GGameManager.play_sfx(GGameManager.Sfx.UPGRADE_SELECTED)
 	hide()
 	GGameManager.choose_upgrade(upgrade)

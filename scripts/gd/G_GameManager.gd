@@ -17,6 +17,52 @@ const COUNTDOWN_FROM := 3
 ## Seconds each countdown number stays on screen.
 const COUNTDOWN_STEP_SECONDS := 1.0
 
+#region Sound effects
+## Every sound effect in the game. Play one with GGameManager.play_sfx(GGameManager.Sfx.X).
+enum Sfx {
+	ENEMY_HURT,
+	PLAYER_HURT,
+	UPGRADE_SELECTED,
+	UI_CLICK,
+	UI_QUIT,
+	UI_RESUME,
+	MONK_HEAL,
+	PLAYER_DASH,
+	PLAYER_SHOOT,
+	EXPLOSION,
+}
+
+const SFX_DIR := "res://audio/sfx/JDWasabi_8bit_sfx/"
+## File path for each sound effect. Edit these to change a sound. A missing or empty
+## path logs a warning (once per path) and plays nothing; the game keeps running.
+const SFX_PATHS := {
+	Sfx.ENEMY_HURT: SFX_DIR + "Hit damage 1.wav",
+	Sfx.PLAYER_HURT: SFX_DIR + "Boss hit 1.wav",
+	Sfx.UPGRADE_SELECTED: SFX_DIR + "Big Egg collect 1.wav",
+	Sfx.UI_CLICK: SFX_DIR + "Select 1.wav",
+	Sfx.UI_QUIT: SFX_DIR + "Cancel 1.wav",
+	Sfx.UI_RESUME: SFX_DIR + "Confirm 1.wav",
+	Sfx.MONK_HEAL: SFX_DIR + "Bubble 1.wav",
+	Sfx.PLAYER_DASH: SFX_DIR + "Suck 1V2.wav",
+	Sfx.PLAYER_SHOOT: SFX_DIR + "Balloon Pop 1.wav",
+	Sfx.EXPLOSION: SFX_DIR + "Block Break 1.wav",
+}
+## Volume offset (dB) for each sound effect. Sounds not listed play at 0 dB.
+const SFX_VOLUME_DB := {}
+## The same sound won't start again within this many seconds, so e.g. one explosion
+## hitting ten enemies plays one hit sound instead of ten stacked on top of each other.
+const SFX_MIN_INTERVAL_SECONDS := 0.05
+## Audio bus every sound effect plays on (set up in default_bus_layout.tres).
+const SFX_BUS := &"SFX"
+
+## Whether we've already warned that SFX_BUS doesn't exist.
+var _warned_missing_sfx_bus := false
+## Loaded streams by path; null means the path was missing (already warned about).
+var _sfx_cache := {}
+## Sfx -> time (msec) it last started, for SFX_MIN_INTERVAL_SECONDS.
+var _sfx_last_played := {}
+#endregion
+
 var _spawner: EnemySpawner = null
 ## Bumped whenever a countdown starts or the game restarts, so a countdown that was
 ## running when the scene reloaded doesn't spawn a wave into the new scene.
@@ -141,3 +187,55 @@ func _start_next_wave() -> void:
 	if player == null or player.current_state == Player.STATE.DEAD:
 		return
 	_spawner.spawn_wave()
+
+
+## Plays a sound effect from SFX_PATHS. Returns its player (freed when the sound ends),
+## or null if nothing played: the path is missing (a warning is logged once per path)
+## or the same sound started less than SFX_MIN_INTERVAL_SECONDS ago.
+## Sounds keep playing while the game is paused and across a Restart.
+func play_sfx(sfx: Sfx) -> AudioStreamPlayer:
+	var now := Time.get_ticks_msec()
+	if now - int(_sfx_last_played.get(sfx, -1000000)) < SFX_MIN_INTERVAL_SECONDS * 1000.0:
+		return null
+	var stream := _load_sfx(sfx)
+	if stream == null:
+		return null
+	_sfx_last_played[sfx] = now
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.bus = _get_sfx_bus()
+	player.volume_db = SFX_VOLUME_DB.get(sfx, 0.0)
+	# Children of this autoload, so they outlive scene reloads; Always, so UI sounds play while paused.
+	player.process_mode = Node.PROCESS_MODE_ALWAYS
+	player.finished.connect(player.queue_free)
+	add_child(player)
+	player.play()
+	return player
+
+
+## Loads (and caches) the stream for a sound effect, or warns and returns null if its path is missing.
+func _load_sfx(sfx: Sfx) -> AudioStream:
+	var path: String = SFX_PATHS.get(sfx, "")
+	if _sfx_cache.has(path):
+		return _sfx_cache[path]
+	var stream: AudioStream = null
+	if path.is_empty():
+		push_warning("GameManager: no sound effect path set for Sfx.%s." % Sfx.find_key(sfx))
+	elif not ResourceLoader.exists(path):
+		push_warning("GameManager: sound effect for Sfx.%s not found at \"%s\"." % [Sfx.find_key(sfx), path])
+	else:
+		stream = load(path) as AudioStream
+		if stream == null:
+			push_warning("GameManager: \"%s\" (Sfx.%s) isn't an audio file." % [path, Sfx.find_key(sfx)])
+	_sfx_cache[path] = stream
+	return stream
+
+
+## SFX_BUS, or Master (with a one-time warning) if that bus isn't in the bus layout.
+func _get_sfx_bus() -> StringName:
+	if AudioServer.get_bus_index(SFX_BUS) != -1:
+		return SFX_BUS
+	if not _warned_missing_sfx_bus:
+		_warned_missing_sfx_bus = true
+		push_warning("GameManager: audio bus \"%s\" not found; sound effects will play on Master." % SFX_BUS)
+	return &"Master"

@@ -326,6 +326,7 @@ func take_damage(amount: float) -> void:
 		return
 	health = maxf(health - amount, 0.0)
 	_update_health_bar()
+	GGameManager.play_sfx(GGameManager.Sfx.ENEMY_HURT)
 	if health <= 0.0:
 		_die()
 

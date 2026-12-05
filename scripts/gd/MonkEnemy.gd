@@ -62,6 +62,7 @@ func _perform_attack() -> void:
 		if enemy is BaseEnemy and center.distance_to((enemy as BaseEnemy).global_position) <= HEAL_AOE_RADIUS:
 			(enemy as BaseEnemy).heal(HEAL_AMOUNT)
 	_spawn_heal_effect(center)
+	GGameManager.play_sfx(GGameManager.Sfx.MONK_HEAL)
 
 ## Returns the in-range enemy (including this monk) with the lowest health ratio,
 ## or null if nobody in range is hurt.

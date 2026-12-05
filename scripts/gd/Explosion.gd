@@ -55,6 +55,7 @@ func get_radius() -> float:
 func detonate() -> void:
 	var radius := get_radius()
 	var damage := DAMAGE * damage_scale
+	GGameManager.play_sfx(GGameManager.Sfx.EXPLOSION)
 	for enemy: Node in get_tree().get_nodes_in_group("enemy"):
 		if enemy is BaseEnemy and global_position.distance_to((enemy as BaseEnemy).global_position) <= radius:
 			(enemy as BaseEnemy).take_damage(damage)

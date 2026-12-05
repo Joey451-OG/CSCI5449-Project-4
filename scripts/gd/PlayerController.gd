@@ -171,6 +171,7 @@ func take_damage(amount: float) -> void:
 		return
 	health = maxf(health - amount, 0.0)
 	_emit_health_changed()
+	GGameManager.play_sfx(GGameManager.Sfx.PLAYER_HURT)
 	if health <= 0.0:
 		_die()
 		return
@@ -269,6 +270,7 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("Fire") and _fire_cooldown_left <= 0.0:
 		_fire_cooldown_left = get_fire_cooldown()
 		bazooka_state = STATE.FIRING
+		GGameManager.play_sfx(GGameManager.Sfx.PLAYER_SHOOT)
 		fired.emit()
 	
 
@@ -292,6 +294,7 @@ func _physics_process(delta: float) -> void:
 			current_state = STATE.DASHING
 			_dash_start = global_position
 			_update_invulnerability()
+			GGameManager.play_sfx(GGameManager.Sfx.PLAYER_DASH)
 			dashed.emit(_dash_start)
 
 	if current_state == STATE.DASHING:
