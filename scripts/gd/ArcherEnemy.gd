@@ -49,3 +49,4 @@ func _perform_attack() -> void:
 	# Added to the archer's parent so the arrow flies independently of the archer.
 	get_parent().add_child(arrow)
 	arrow.launch(global_position, _player.global_position - global_position, ATTACK_DAMAGE)
+	GGameManager.play_sfx(GGameManager.Sfx.ARCHER_FIRE)

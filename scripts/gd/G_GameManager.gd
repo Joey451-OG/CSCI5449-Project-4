@@ -27,6 +27,7 @@ enum Sfx {
 	UI_QUIT,
 	UI_RESUME,
 	MONK_HEAL,
+	ARCHER_FIRE,
 	PLAYER_DASH,
 	PLAYER_SHOOT,
 	EXPLOSION,
@@ -43,6 +44,7 @@ const SFX_PATHS := {
 	Sfx.UI_QUIT: SFX_DIR + "Cancel 1.wav",
 	Sfx.UI_RESUME: SFX_DIR + "Confirm 1.wav",
 	Sfx.MONK_HEAL: SFX_DIR + "Bubble 1.wav",
+	Sfx.ARCHER_FIRE: SFX_DIR + "Blow 2.wav",
 	Sfx.PLAYER_DASH: SFX_DIR + "Suck 1V2.wav",
 	Sfx.PLAYER_SHOOT: SFX_DIR + "Balloon Pop 1.wav",
 	Sfx.EXPLOSION: SFX_DIR + "Block Break 1.wav",
@@ -51,7 +53,7 @@ const SFX_PATHS := {
 const SFX_VOLUME_DB := {}
 ## The same sound won't start again within this many seconds, so e.g. one explosion
 ## hitting ten enemies plays one hit sound instead of ten stacked on top of each other.
-const SFX_MIN_INTERVAL_SECONDS := 0.05
+const SFX_MIN_INTERVAL_SECONDS := 0.01
 ## Audio bus every sound effect plays on (set up in default_bus_layout.tres).
 const SFX_BUS := &"SFX"
 
