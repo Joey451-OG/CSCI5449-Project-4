@@ -30,8 +30,12 @@ corner_radius_bottom_left = 6
 script = ExtResource("1_hud")
 
 [node name="Margin" type="MarginContainer" parent="." unique_id=1850811771]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -72.0
 offset_right = 360.0
-offset_bottom = 72.0
+grow_vertical = 0
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 16
@@ -60,6 +64,19 @@ theme_override_font_sizes/font_size = 20
 text = "100 / 100"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="UpgradeMargin" type="MarginContainer" parent="."]
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="UpgradeIcons" type="HBoxContainer" parent="UpgradeMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
 
 [node name="CountdownLabel" type="Label" parent="."]
 unique_name_in_owner = true

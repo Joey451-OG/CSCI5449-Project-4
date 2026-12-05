@@ -4,14 +4,26 @@ extends CanvasLayer
 @onready var health_bar: ProgressBar = %HealthBar
 @onready var health_label: Label = %HealthLabel
 @onready var countdown_label: Label = %CountdownLabel
+## Top-left row of the player's upgrades (icon + stack count), rebuilt on each upgrade.
+@onready var upgrade_icons: HBoxContainer = %UpgradeIcons
+
+## Width and height of each upgrade icon, in pixels.
+const UPGRADE_ICON_SIZE := 56.0
+## Background of the placeholder shown for an upgrade that has no icon.
+const MISSING_ICON_COLOR := Color(0.25, 0.2, 0.2, 0.85)
 
 var _countdown_tween: Tween
+## Upgrade ids already warned about for having no icon (warn once each).
+var _warned_missing_icon := {}
 
 
 func _ready() -> void:
 	GSharedBus.player_health_changed.connect(_on_player_health_changed)
 	GSharedBus.wave_countdown_tick.connect(_on_wave_countdown_tick)
+	GSharedBus.upgrade_acquired.connect(_on_upgrade_acquired)
 	countdown_label.visible = false
+	# Deferred so the player (and any upgrades set on it in the editor) is ready first.
+	_refresh_upgrade_icons.call_deferred()
 
 
 ## Shows the number, then fades it to black and full transparency at the same time
@@ -35,3 +47,77 @@ func _on_player_health_changed(health: float, max_health: float, invulnerable: b
 		health_label.text = "∞"
 	else:
 		health_label.text = "%d / %d" % [ceili(health), ceili(max_health)]
+
+
+func _on_upgrade_acquired(_upgrade: Upgrade) -> void:
+	_refresh_upgrade_icons()
+
+
+## Rebuilds the upgrade row from the player's upgrades: one icon per upgrade (by id),
+## in the order first taken, each with its stack count.
+func _refresh_upgrade_icons() -> void:
+	for child in upgrade_icons.get_children():
+		upgrade_icons.remove_child(child)
+		child.queue_free()
+	var player := GGameManager.get_player()
+	if player == null:
+		return
+	var order: Array[StringName] = []
+	var first: Dictionary = {}  # id -> first Upgrade with that id
+	var counts: Dictionary = {}  # id -> stacks
+	for upgrade: Upgrade in player.upgrades:
+		if upgrade == null:
+			continue
+		if not counts.has(upgrade.id):
+			order.append(upgrade.id)
+			first[upgrade.id] = upgrade
+		counts[upgrade.id] = counts.get(upgrade.id, 0) + 1
+	for id in order:
+		upgrade_icons.add_child(_make_upgrade_icon(first[id], counts[id]))
+
+
+## One upgrade's icon with its stack count ("x2") in the bottom-right corner. An upgrade
+## with no icon gets a placeholder (its first letter) and a one-time warning.
+func _make_upgrade_icon(upgrade: Upgrade, count: int) -> Control:
+	var box := Control.new()
+	box.custom_minimum_size = Vector2(UPGRADE_ICON_SIZE, UPGRADE_ICON_SIZE)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	if upgrade.icon != null:
+		var icon := TextureRect.new()
+		icon.texture = upgrade.icon
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(icon)
+	else:
+		if not _warned_missing_icon.has(upgrade.id):
+			_warned_missing_icon[upgrade.id] = true
+			push_warning("HUD: upgrade '%s' (%s) has no icon; showing a placeholder." \
+				% [upgrade.display_name, upgrade.resource_path])
+		var bg := ColorRect.new()
+		bg.color = MISSING_ICON_COLOR
+		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(bg)
+		var letter := Label.new()
+		letter.text = upgrade.display_name.left(1).to_upper() if not upgrade.display_name.is_empty() else "?"
+		letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		letter.add_theme_font_size_override("font_size", 28)
+		letter.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		letter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(letter)
+
+	var count_label := Label.new()
+	count_label.text = "x%d" % count
+	count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	count_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	count_label.add_theme_font_size_override("font_size", 18)
+	count_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	count_label.add_theme_constant_override("outline_size", 6)
+	count_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(count_label)
+	return box
