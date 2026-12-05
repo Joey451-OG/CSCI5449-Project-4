@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Billy-Bufords-Beautiful-Big-B"
+config/name="Billy-Bufords-Beautiful-Big-Bombs"
 run/main_scene="uid://dfydh0eie7ex3"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
