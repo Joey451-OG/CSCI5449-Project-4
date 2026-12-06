@@ -34,6 +34,8 @@ Godot 4.7 2D game ("Billy-Bufords-Beautiful-Big-Bazooka"). Run via the Godot edi
 
 **Archer** (`ArcherEnemy.gd` overrides `_update_state()`): never moves and shoots at once. Each shot plays one full `Fire` cycle (`_fire_anim_left`) standing still. Inside its wanted range (`FLEE_DISTANCE`..`PREFERRED_DISTANCE` + `PREFERRED_DISTANCE_SLACK`) it fires as soon as the cooldown is ready and otherwise stands in Idle (`_holding`, which blocks wandering). Outside that range it repositions between shots, and before each shot stops for one full `Idle` cycle (`_windup_left`).
 
+**Monk** (`MonkEnemy.gd` overrides `_update_state()`): heals the most wounded ally within `ATTACK_RANGE`. When nobody there is hurt, it walks toward an ally within `DETECT_RANGE` until that ally is within `ATTACK_RANGE`. It picks the ally by type in `_follow_priority()` (archer, pawn, lancer, monk), keeping its current target among allies of the same type, otherwise taking the closest.
+
 **Pause menu** (`scenes/PauseMenu.tscn`, `scripts/gd/PauseMenu.gd`, instanced in `Main.tscn`): the `Pause` action (Esc / P) pauses the tree and offers Resume, Restart (`GGameManager.restart_game()`) or Quit; Pause again resumes. It only opens when the tree isn't already paused (so never over the upgrade menu or Game Over) and the player is alive.
 
 **Game Over** (`scenes/GameOverMenu.tscn`, `scripts/gd/GameOverMenu.gd`, instanced in `Main.tscn`): on `GSharedBus.player_died` it waits `SHOW_DELAY` seconds for the death animation, pauses the tree, and offers Restart (`GGameManager.restart_game()`, which reloads the scene and calls `start_waves()` again) or Quit.

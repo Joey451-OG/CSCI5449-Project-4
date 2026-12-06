@@ -5,8 +5,6 @@ extends BaseEnemy
 @export var HEAL_AMOUNT := 20.0
 ## Radius of the heal area around the targeted ally.
 @export var HEAL_AOE_RADIUS := 120.0
-## When walking toward an ally, the monk stops once it is this close.
-@export var FOLLOW_STOP_DISTANCE := 100.0
 
 const HEAL_EFFECT_ANIM := &"Heal_Effect"
 
@@ -30,7 +28,8 @@ func _process(_delta: float) -> void:
 				sprite.stop()
 
 ## Monks act on their allies rather than the player:
-## heal a wounded ally in ATTACK_RANGE, otherwise walk to the nearest ally in DETECT_RANGE.
+## heal a wounded ally in ATTACK_RANGE, otherwise walk toward an ally in DETECT_RANGE
+## (picked by _find_follow_target()) until it is within ATTACK_RANGE.
 func _update_state() -> void:
 	_heal_target = _find_most_wounded_ally()
 	if _heal_target != null:
@@ -42,8 +41,8 @@ func _update_state() -> void:
 		elif current_state != STATE.ATTACKING:
 			current_state = STATE.IDLE
 		return
-	_follow_target = _find_nearest_ally()
-	if _follow_target != null and global_position.distance_to(_follow_target.global_position) > FOLLOW_STOP_DISTANCE:
+	_follow_target = _find_follow_target()
+	if _follow_target != null and global_position.distance_to(_follow_target.global_position) > ATTACK_RANGE:
 		current_state = STATE.MOVING
 	else:
 		current_state = STATE.IDLE
@@ -81,18 +80,42 @@ func _find_most_wounded_ally() -> BaseEnemy:
 			best = enemy
 	return best
 
-## Returns the closest other living enemy within DETECT_RANGE, or null if there is none.
-func _find_nearest_ally() -> BaseEnemy:
+## Lower = preferred when choosing an ally to follow. Archers come first because they hang
+## back from the fight and would otherwise be left without a healer.
+func _follow_priority(enemy: BaseEnemy) -> int:
+	if enemy is ArcherEnemy:
+		return 0
+	if enemy is PawnEnemy:
+		return 1
+	if enemy is LancerEnemy:
+		return 2
+	if enemy is MonkEnemy:
+		return 3
+	return 4
+
+## Returns the other living enemy within DETECT_RANGE with the best _follow_priority()
+## (archer, pawn, lancer, then monk), or null if there is none. Among allies of the same
+## type it keeps the current target, otherwise picks the closest, so it doesn't flip
+## between two equally good allies.
+func _find_follow_target() -> BaseEnemy:
 	var best: BaseEnemy = null
-	var best_dist := DETECT_RANGE
+	var best_priority := 0
+	var best_dist := 0.0
 	for node: Node in get_tree().get_nodes_in_group("enemy"):
 		var enemy := node as BaseEnemy
 		if enemy == null or enemy == self or enemy.current_state == STATE.DEAD:
 			continue
 		var dist := global_position.distance_to(enemy.global_position)
-		if dist <= best_dist:
-			best_dist = dist
+		if dist > DETECT_RANGE:
+			continue
+		var priority := _follow_priority(enemy)
+		var better := best == null or priority < best_priority
+		if not better and priority == best_priority and best != _follow_target:
+			better = enemy == _follow_target or dist < best_dist
+		if better:
 			best = enemy
+			best_priority = priority
+			best_dist = dist
 	return best
 
 func _spawn_heal_effect(at: Vector2) -> void:
