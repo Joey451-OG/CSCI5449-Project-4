@@ -8,10 +8,12 @@ var ALL_UPGRADES: Array[Upgrade] = [
 	preload("res://resources/upgrades/bigger_bolt.tres"),
 	preload("res://resources/upgrades/bulking_bonanza.tres"),
 ]
+## Always offered below the regular choices; picking it is that screen's one pick.
+## Not in ALL_UPGRADES, so it never takes one of the UPGRADE_CHOICES slots.
+var HEAL_UPGRADE: Upgrade = preload("res://resources/upgrades/heal.tres")
 
 ## How many upgrades to offer after each cleared wave.
 const UPGRADE_CHOICES := 3
-const HEAL_ON_UPGRADE := 50
 ## Each wave starts after a countdown from this number, shown in the middle of the screen.
 const COUNTDOWN_FROM := 3
 ## Seconds each countdown number stays on screen.
@@ -175,11 +177,10 @@ func _offer_upgrades(wave_number: int) -> void:
 	var player := get_player()
 	if player == null or player.current_state == Player.STATE.DEAD:
 		return
-	player.heal(HEAL_ON_UPGRADE)
 	var choices := get_available_upgrades()
 	choices.shuffle()
 	choices = choices.slice(0, UPGRADE_CHOICES)
-	if choices.is_empty():
+	if choices.is_empty() and HEAL_UPGRADE == null:
 		_start_next_wave()
 		return
 	get_tree().paused = true

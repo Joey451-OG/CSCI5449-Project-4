@@ -40,3 +40,7 @@ unique_name_in_owner = true
 layout_mode = 2
 alignment = 1
 theme_override_constants/separation = 24
+
+[node name="HealSlot" type="CenterContainer" parent="Center/VBox"]
+unique_name_in_owner = true
+layout_mode = 2

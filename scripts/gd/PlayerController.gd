@@ -155,6 +155,9 @@ func can_take_upgrade(upgrade: Upgrade) -> bool:
 func add_upgrade(upgrade: Upgrade) -> bool:
 	if upgrade == null or not can_take_upgrade(upgrade):
 		return false
+	if upgrade.instant:
+		upgrade.apply(self)
+		return true
 	upgrades.append(upgrade)
 	upgrade.apply(self)
 	# Enemies already alive get it now; ones spawned later apply it in BaseEnemy._ready().

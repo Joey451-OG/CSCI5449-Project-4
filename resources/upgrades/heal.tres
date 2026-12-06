@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HealUpgrade" format=3]
+
+[ext_resource type="Script" path="res://scripts/gd/upgrades/HealUpgrade.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" uid="uid://dinuhtefjtj55" path="res://sprites/Game-Icon-Pack-v1.4-PNG/padding/256px/white/1-game/health.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"heal"
+display_name = "Heal"
+description = "+50 HP instead of an upgrade."
+icon = ExtResource("2_icon")
+max_stacks = 0
+instant = true

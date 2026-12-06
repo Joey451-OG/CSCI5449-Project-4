@@ -13,6 +13,9 @@ extends Resource
 @export var max_stacks := 1
 ## Only upgrades with this on affect enemies (through apply_to_enemy()). Off by default.
 @export var affects_enemies := false
+## One-off effects (e.g. Heal): apply() runs when taken, but the upgrade isn't kept in
+## Player.upgrades, so it has no stacks and no HUD icon.
+@export var instant := false
 
 
 ## Applies this upgrade's effect to the player. Called once each time the upgrade is taken.
