@@ -9,6 +9,8 @@ signal player_health_changed(health: float, max_health: float, invulnerable: boo
 signal player_died
 ## Emitted when the player gains an upgrade.
 signal upgrade_acquired(upgrade: Upgrade)
+## Emitted when a timed upgrade (Upgrade.duration > 0) wears off and leaves the player.
+signal upgrade_removed(upgrade: Upgrade)
 ## Emitted when a wave is cleared and the player should pick one of these upgrades.
 ## The game is paused until GGameManager.choose_upgrade() is called.
 signal upgrade_choices_offered(wave_number: int, choices: Array[Upgrade])

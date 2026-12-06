@@ -34,6 +34,11 @@ var rocket_spread_degrees := 0.0
 var rocket_size_multiplier := 1.0
 var rocket_damage_multiplier := 1.0
 var dash_leaves_explosion := false
+## Health lost per second (Bleed, from the Boss Pawn). Dealt once every BLEED_TICK_SECONDS
+## with the hurt sound (no hurt animation). Dashing blocks the damage, but the Bleed timer and
+## tick timer keep running. While it's above 0,
+## getting hurt gives no i-frames (see has_hurt_iframes()).
+var bleed_damage_per_second := 0.0
 ## Shots per second relative to the base rate. The base cooldown is the length of the
 ## "shoot" animation, and the animation plays this much faster, so the two always match.
 var fire_rate_multiplier := 1.0
@@ -57,6 +62,8 @@ const DASH_ANIMATION_LENGTH_IN_SECONDS = 0.5
 const DASH_FRAME_COUNT = 11
 const DASH_MOVE_START_FRAME = 4  # zero-indexed, first "empty" frame
 const DASH_MOVE_END_FRAME = 6    # zero-indexed, last "empty" frame (inclusive)
+## Seconds between bleed damage ticks.
+const BLEED_TICK_SECONDS := 0.5
 
 enum STATE {
 	IDLE,
@@ -81,6 +88,9 @@ var _invulnerable := false
 var _health_before_dash := 0.0
 ## Bodies given a collision exception while phasing; cleared when phasing ends.
 var _phased_bodies: Array[PhysicsBody2D] = []
+## Upgrade id -> seconds left, for timed upgrades (Upgrade.duration > 0).
+var _upgrade_time_left := {}
+var _bleed_tick_left := BLEED_TICK_SECONDS
 
 func _ready() -> void:
 	health = MAX_HEALTH
@@ -152,12 +162,19 @@ func can_take_upgrade(upgrade: Upgrade) -> bool:
 	return upgrade.max_stacks <= 0 or upgrade_count(upgrade) < upgrade.max_stacks
 
 ## Gives the player an upgrade and applies it. Returns false if it's already at max stacks.
+## A timed upgrade (duration > 0) restarts its timer when taken again, even at max stacks.
 func add_upgrade(upgrade: Upgrade) -> bool:
-	if upgrade == null or not can_take_upgrade(upgrade):
+	if upgrade == null:
 		return false
+	if upgrade.duration > 0.0 and upgrade_count(upgrade) > 0:
+		_upgrade_time_left[upgrade.id] = upgrade.duration
+	if not can_take_upgrade(upgrade):
+		return upgrade.duration > 0.0 and upgrade_count(upgrade) > 0
 	if upgrade.instant:
 		upgrade.apply(self)
 		return true
+	if upgrade.duration > 0.0:
+		_upgrade_time_left[upgrade.id] = upgrade.duration
 	upgrades.append(upgrade)
 	upgrade.apply(self)
 	# Enemies already alive get it now; ones spawned later apply it in BaseEnemy._ready().
@@ -169,7 +186,41 @@ func add_upgrade(upgrade: Upgrade) -> bool:
 	GSharedBus.upgrade_acquired.emit(upgrade)
 	return true
 
-func take_damage(amount: float) -> void:
+## Seconds until a timed upgrade wears off (0 if the player doesn't have it or it's permanent).
+func get_upgrade_time_left(upgrade: Upgrade) -> float:
+	return _upgrade_time_left.get(upgrade.id, 0.0)
+
+## Counts down timed upgrades and removes every stack of one when its time runs out.
+func _tick_timed_upgrades(delta: float) -> void:
+	for id: StringName in _upgrade_time_left.keys():
+		_upgrade_time_left[id] -= delta
+		if _upgrade_time_left[id] > 0.0:
+			continue
+		_upgrade_time_left.erase(id)
+		var removed: Upgrade = null
+		for i in range(upgrades.size() - 1, -1, -1):
+			var owned := upgrades[i]
+			if owned != null and owned.id == id:
+				upgrades.remove_at(i)
+				owned.remove(self)
+				removed = owned
+		if removed != null:
+			GSharedBus.upgrade_removed.emit(removed)
+
+## Deals bleed_damage_per_second in ticks of BLEED_TICK_SECONDS.
+func _tick_bleed(delta: float) -> void:
+	if bleed_damage_per_second <= 0.0:
+		_bleed_tick_left = BLEED_TICK_SECONDS
+		return
+	_bleed_tick_left -= delta
+	if _bleed_tick_left <= 0.0:
+		_bleed_tick_left += BLEED_TICK_SECONDS
+		take_damage(bleed_damage_per_second * BLEED_TICK_SECONDS, false)
+
+## Loses health (with the hurt sound) unless dead or invulnerable (e.g. dashing). With hurts
+## (the default) it also plays the hurt animation, which gives i-frames unless bleeding;
+## damage over time (bleed) passes false.
+func take_damage(amount: float, hurts := true) -> void:
 	if current_state == STATE.DEAD or _invulnerable:
 		return
 	health = maxf(health - amount, 0.0)
@@ -178,7 +229,9 @@ func take_damage(amount: float) -> void:
 	if health <= 0.0:
 		_die()
 		return
-	# Invulnerable for the length of the "hurt" animation.
+	if not hurts:
+		return
+	# Invulnerable for the length of the "hurt" animation (unless bleeding).
 	_hurt_time_left = _get_animation_length(&"hurt")
 	if _hurt_time_left > 0.0:
 		_update_invulnerability()
@@ -226,9 +279,13 @@ func is_hurt() -> bool:
 func is_invulnerable() -> bool:
 	return _invulnerable
 
-## Invulnerable while dashing or hurt.
+## False while bleeding: getting hurt still plays the hurt animation but gives no i-frames.
+func has_hurt_iframes() -> bool:
+	return bleed_damage_per_second <= 0.0
+
+## Invulnerable while dashing, or hurt and not bleeding.
 func _update_invulnerability() -> void:
-	_set_invulnerable(current_state == STATE.DASHING or is_hurt())
+	_set_invulnerable(current_state == STATE.DASHING or (is_hurt() and has_hurt_iframes()))
 
 ## Invulnerability: health is set to INF, then restored when it ends.
 func _set_invulnerable(on: bool) -> void:
@@ -280,6 +337,12 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if current_state == STATE.DEAD:
 		return
+	_tick_timed_upgrades(delta)
+	# Bleed starting or wearing off turns hurt i-frames off or back on.
+	_update_invulnerability()
+	_tick_bleed(delta)
+	if current_state == STATE.DEAD:
+		return  # Bled out.
 	if _hurt_time_left > 0.0:
 		_hurt_time_left = maxf(_hurt_time_left - delta, 0.0)
 		if _hurt_time_left <= 0.0:

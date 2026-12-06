@@ -9,4 +9,5 @@ id = &"bigger_bolt"
 display_name = "Bigger Bolt"
 description = "Billy's bolts become bigger"
 icon = ExtResource("1_0g3kk")
+max_stacks = 2
 metadata/_custom_type_script = "uid://dvromsuw1752w"

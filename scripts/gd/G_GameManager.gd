@@ -23,12 +23,17 @@ const COUNTDOWN_STEP_SECONDS := 1.0
 const COUNTDOWN_DELAY_AFTER_UPGRADE := 0.5
 
 #region Waves
-## Enemy types a wave can contain (see WAVES).
-enum Enemy { PAWN, LANCER, ARCHER, MONK }
+## Enemy types a wave can contain (see WAVES). The BOSS_ types are bigger, tougher versions
+## with their own ability (see the Boss export group on each enemy script):
+## BOSS_PAWN hits cause Bleed, BOSS_ARCHER fires a spread of arrows, BOSS_LANCER is a group
+## of mini-bosses, BOSS_MONK casts a damaging zone on the player.
+enum Enemy { PAWN, LANCER, ARCHER, MONK, BOSS_PAWN, BOSS_LANCER, BOSS_ARCHER, BOSS_MONK }
 
 ## What spawns in each wave, in order: WAVES[0] is wave 1. Each entry maps an Enemy type
 ## to how many of it spawn; leave a type out for none. Add a line to add a wave.
+## For BOSS_LANCER the count is how many groups spawn (see BOSS_GROUP_SIZE).
 const WAVES: Array[Dictionary] = [
+	{ Enemy.BOSS_MONK: 1 },
 	{ Enemy.PAWN: 2 },
 	{ Enemy.PAWN: 3, Enemy.MONK: 1 },
 	{ Enemy.PAWN: 2, Enemy.LANCER: 2, Enemy.MONK: 1 },
@@ -40,6 +45,28 @@ const WAVES: Array[Dictionary] = [
 ## After the last entry in WAVES, the game keeps repeating it, with every count growing by
 ## this fraction per extra wave (0.25 = +25% each wave, rounded up). 0 = repeat it unchanged.
 const ENDLESS_GROWTH_PER_WAVE := 0.25
+
+## Boss max health as a multiple of the normal enemy's.
+const BOSS_HEALTH_MULTIPLIER := {
+	Enemy.BOSS_PAWN: 6.0,
+	Enemy.BOSS_LANCER: 2.0,  # Each of the group.
+	Enemy.BOSS_ARCHER: 5.0,
+	Enemy.BOSS_MONK: 5.0,
+}
+## Boss size as a multiple of the normal enemy's. Bigger also means slower and longer reach.
+const BOSS_SIZE_MULTIPLIER := {
+	Enemy.BOSS_PAWN: 1.6,
+	Enemy.BOSS_LANCER: 1.25,
+	Enemy.BOSS_ARCHER: 1.5,
+	Enemy.BOSS_MONK: 1.5,
+}
+## How many enemies one boss of this type is, spawned close together. Missing = 1.
+const BOSS_GROUP_SIZE := {
+	Enemy.BOSS_LANCER: 3,
+}
+
+func is_boss_type(type: int) -> bool:
+	return BOSS_HEALTH_MULTIPLIER.has(type)
 
 ## How many of each Enemy type spawn in the given wave (1 = first wave).
 func get_wave_composition(wave_number: int) -> Dictionary:
@@ -161,12 +188,7 @@ func spawn_wave() -> Array[BaseEnemy]:
 	if spawner == null:
 		push_warning("GameManager: no EnemySpawner in the current scene.")
 		return []
-	var wave := get_wave_composition(spawner.wave_number + 1)
-	return spawner.spawn_wave(
-		wave.get(Enemy.PAWN, 0),
-		wave.get(Enemy.LANCER, 0),
-		wave.get(Enemy.ARCHER, 0),
-		wave.get(Enemy.MONK, 0))
+	return spawner.spawn_wave(get_wave_composition(spawner.wave_number + 1))
 
 
 func get_player() -> Player:

@@ -20,6 +20,7 @@ zoom = Vector2(0.4, 0.4)
 script = ExtResource("2_uu6xs")
 SPAWN_RADIUS = 800.0
 MIN_DISTANCE_FROM_PLAYER = 100.0
+GROUP_SPAWN_RADIUS = null
 metadata/_custom_type_script = "uid://daynb76lbtesl"
 
 [node name="HUD" parent="." unique_id=1850768496 instance=ExtResource("6_hud")]

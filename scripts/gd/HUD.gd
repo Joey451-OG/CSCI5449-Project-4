@@ -22,12 +22,16 @@ var _warned_missing_icon := {}
 ## Frame texture -> its visible (non-transparent) pixel rect, so padding in the sprite
 ## sheets doesn't count as being behind the health bar.
 var _used_rect_cache := {}
+## Count labels of timed upgrades (Upgrade.duration > 0) -> their upgrade, updated every
+## frame with the seconds left.
+var _timer_labels := {}
 
 
 func _ready() -> void:
 	GSharedBus.player_health_changed.connect(_on_player_health_changed)
 	GSharedBus.wave_countdown_tick.connect(_on_wave_countdown_tick)
 	GSharedBus.upgrade_acquired.connect(_on_upgrade_acquired)
+	GSharedBus.upgrade_removed.connect(_on_upgrade_acquired)
 	countdown_label.visible = false
 	# Deferred so the player (and any upgrades set on it in the editor) is ready first.
 	_refresh_upgrade_icons.call_deferred()
@@ -35,6 +39,19 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_health_bar_transparency(delta)
+	_update_upgrade_timers()
+
+
+## Shows the seconds (and tenths) left on each timed upgrade's icon.
+func _update_upgrade_timers() -> void:
+	if _timer_labels.is_empty():
+		return
+	var player := GGameManager.get_player()
+	if player == null:
+		return
+	for label: Label in _timer_labels:
+		if is_instance_valid(label):
+			label.text = "%.1f" % player.get_upgrade_time_left(_timer_labels[label])
 
 
 ## Shows the number, then fades it to black and full transparency at the same time
@@ -118,6 +135,7 @@ func _on_upgrade_acquired(_upgrade: Upgrade) -> void:
 ## Rebuilds the upgrade row from the player's upgrades: one icon per upgrade (by id),
 ## in the order first taken, each with its stack count.
 func _refresh_upgrade_icons() -> void:
+	_timer_labels.clear()
 	for child in upgrade_icons.get_children():
 		upgrade_icons.remove_child(child)
 		child.queue_free()
@@ -138,7 +156,8 @@ func _refresh_upgrade_icons() -> void:
 		upgrade_icons.add_child(_make_upgrade_icon(first[id], counts[id]))
 
 
-## One upgrade's icon with its stack count ("x2") in the bottom-right corner. An upgrade
+## One upgrade's icon with its stack count ("x2", "MAX" at max_stacks, or the seconds left
+## for a timed upgrade) in the bottom-right corner. An upgrade
 ## with no icon gets a placeholder (its first letter) and a one-time warning.
 func _make_upgrade_icon(upgrade: Upgrade, count: int) -> Control:
 	var box := Control.new()
@@ -173,7 +192,11 @@ func _make_upgrade_icon(upgrade: Upgrade, count: int) -> Control:
 		box.add_child(letter)
 
 	var count_label := Label.new()
-	count_label.text = "x%d" % count
+	var maxed := upgrade.max_stacks > 0 and count >= upgrade.max_stacks
+	count_label.text = "MAX" if maxed else "x%d" % count
+	if upgrade.duration > 0.0:
+		_timer_labels[count_label] = upgrade
+		count_label.text = "%.1f" % upgrade.duration
 	count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	count_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	count_label.add_theme_font_size_override("font_size", 18)

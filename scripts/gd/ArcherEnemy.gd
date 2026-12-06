@@ -10,6 +10,12 @@ extends BaseEnemy
 @export var PREFERRED_DISTANCE := 300.0
 @export var FLEE_DISTANCE := 150.0
 
+@export_group("Boss")
+## Arrows a Boss Archer fires per shot, fanned out around the aim like a buckshot.
+@export var BOSS_ARROW_COUNT := 3
+## Angle between neighbouring arrows in a Boss Archer's spread.
+@export var BOSS_ARROW_SPREAD_DEGREES := 15.0
+
 const ARROW_SCENE := preload("res://scenes/Arrow.tscn")
 const IDLE_ANIM := &"Idle"
 const FIRE_ANIM := &"Fire"
@@ -149,13 +155,18 @@ func _get_animation_seconds(anim: StringName) -> float:
 		total += frames.get_frame_duration(anim, i)
 	return total / fps
 
-## Fires an arrow at the player's current position; damage is only dealt if it hits.
+## Fires an arrow at the player's current position (a Boss Archer fires BOSS_ARROW_COUNT in a
+## spread); damage is only dealt by arrows that hit.
 func _perform_attack() -> void:
 	if _player == null:
 		return
 	sprite.flip_h = _player.global_position.x < global_position.x
-	var arrow := ARROW_SCENE.instantiate() as Arrow
-	# Added to the archer's parent so the arrow flies independently of the archer.
-	get_parent().add_child(arrow)
-	arrow.launch(global_position, _player.global_position - global_position, ATTACK_DAMAGE)
+	var aim := _player.global_position - global_position
+	var count := maxi(BOSS_ARROW_COUNT, 1) if is_boss else 1
+	for i in count:
+		var angle := deg_to_rad((i - (count - 1) / 2.0) * BOSS_ARROW_SPREAD_DEGREES)
+		var arrow := ARROW_SCENE.instantiate() as Arrow
+		# Added to the archer's parent so the arrow flies independently of the archer.
+		get_parent().add_child(arrow)
+		arrow.launch(global_position, aim.rotated(angle), ATTACK_DAMAGE)
 	GGameManager.play_sfx(GGameManager.Sfx.ARCHER_FIRE)

@@ -50,6 +50,10 @@ extends CharacterBody2D
 enum STATE { IDLE, MOVING, ATTACKING, DEAD }
 
 var current_state: STATE = STATE.IDLE
+## Set by make_boss() before the enemy enters the tree. Subclasses check it for boss abilities.
+var is_boss := false
+var _boss_health_multiplier := 1.0
+var _boss_size_multiplier := 1.0
 var health: float
 var _attack_timer := 0.0
 var _player: Player = null
@@ -77,12 +81,22 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		queue_redraw()
 		return
+	MAX_HEALTH *= _boss_health_multiplier
 	health = MAX_HEALTH
 	add_to_group("enemy")
-	_capture_base_size()  # Before upgrades, which may change the size.
+	_capture_base_size()  # Before boss size and upgrades, which change the size.
+	if _boss_size_multiplier != 1.0:
+		set_size_multiplier(size_multiplier * _boss_size_multiplier)
 	_apply_player_upgrades()
 	_stop_wandering()
 	_update_health_bar(true)
+
+## Turns this enemy into a boss: more max health, bigger, and is_boss set for its ability.
+## Call before it enters the tree (EnemySpawner does).
+func make_boss(health_multiplier: float, size_multiplier_: float) -> void:
+	is_boss = true
+	_boss_health_multiplier = health_multiplier
+	_boss_size_multiplier = size_multiplier_
 
 ## Applies the enemy side of the player's upgrades that have affects_enemies set.
 func _apply_player_upgrades() -> void:

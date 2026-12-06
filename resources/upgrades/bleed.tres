@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BleedUpgrade" format=3]
+
+[ext_resource type="Script" path="res://scripts/gd/upgrades/BleedUpgrade.gd" id="1_upgrade"]
+[ext_resource type="Texture2D" uid="uid://ci71d81w6fn4q" path="res://sprites/Game-Icon-Pack-v1.4-PNG/padding/256px/white/3-gear/dagger.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"bleed"
+display_name = "Bleed"
+description = "Losing health over time."
+icon = ExtResource("2_icon")
+duration = 10.0
