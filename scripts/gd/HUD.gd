@@ -11,10 +11,17 @@ extends CanvasLayer
 const UPGRADE_ICON_SIZE := 56.0
 ## Background of the placeholder shown for an upgrade that has no icon.
 const MISSING_ICON_COLOR := Color(0.25, 0.2, 0.2, 0.85)
+## Health bar transparency while the player or an enemy is behind it (0.3 = 30% transparent).
+const HEALTH_BAR_COVERED_TRANSPARENCY := 0.7
+## Seconds to fade the health bar between opaque and covered.
+const HEALTH_BAR_FADE_SECONDS := 0.15
 
 var _countdown_tween: Tween
 ## Upgrade ids already warned about for having no icon (warn once each).
 var _warned_missing_icon := {}
+## Frame texture -> its visible (non-transparent) pixel rect, so padding in the sprite
+## sheets doesn't count as being behind the health bar.
+var _used_rect_cache := {}
 
 
 func _ready() -> void:
@@ -24,6 +31,10 @@ func _ready() -> void:
 	countdown_label.visible = false
 	# Deferred so the player (and any upgrades set on it in the editor) is ready first.
 	_refresh_upgrade_icons.call_deferred()
+
+
+func _process(delta: float) -> void:
+	_update_health_bar_transparency(delta)
 
 
 ## Shows the number, then fades it to black and full transparency at the same time
@@ -47,6 +58,57 @@ func _on_player_health_changed(health: float, max_health: float, invulnerable: b
 		health_label.text = "∞"
 	else:
 		health_label.text = "%d / %d" % [ceili(health), ceili(max_health)]
+
+
+## Fades the health bar to HEALTH_BAR_COVERED_TRANSPARENCY while the player or any enemy
+## is drawn behind it, and back to opaque once nothing is.
+func _update_health_bar_transparency(delta: float) -> void:
+	var target := 1.0 - HEALTH_BAR_COVERED_TRANSPARENCY if _is_health_bar_covered() else 1.0
+	var step := delta * HEALTH_BAR_COVERED_TRANSPARENCY / maxf(HEALTH_BAR_FADE_SECONDS, 0.001)
+	health_bar.modulate.a = move_toward(health_bar.modulate.a, target, step)
+
+
+func _is_health_bar_covered() -> bool:
+	var bar_rect := health_bar.get_global_rect()
+	var player := GGameManager.get_player()
+	if player != null and _sprite_screen_rect(player.player_sprite).intersects(bar_rect):
+		return true
+	for node: Node in get_tree().get_nodes_in_group("enemy"):
+		var enemy := node as BaseEnemy
+		if enemy != null and _sprite_screen_rect(enemy.sprite).intersects(bar_rect):
+			return true
+	return false
+
+
+## Screen-space bounds of the sprite's visible pixels in its current frame
+## (an empty rect if there is nothing to draw).
+func _sprite_screen_rect(sprite: AnimatedSprite2D) -> Rect2:
+	if sprite == null or not sprite.is_visible_in_tree() or sprite.sprite_frames == null \
+			or not sprite.sprite_frames.has_animation(sprite.animation):
+		return Rect2()
+	var texture := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	if texture == null:
+		return Rect2()
+	var used := _get_used_rect(texture)
+	if used.size == Vector2.ZERO:
+		return Rect2()
+	var size := texture.get_size()
+	if sprite.flip_h:
+		used.position.x = size.x - used.end.x
+	if sprite.flip_v:
+		used.position.y = size.y - used.end.y
+	used.position += sprite.offset - (size / 2.0 if sprite.centered else Vector2.ZERO)
+	# Canvas transform includes the camera, giving the same screen coordinates the HUD uses.
+	return sprite.get_global_transform_with_canvas() * used
+
+
+func _get_used_rect(texture: Texture2D) -> Rect2:
+	if _used_rect_cache.has(texture):
+		return _used_rect_cache[texture]
+	var image := texture.get_image()
+	var rect := Rect2(image.get_used_rect()) if image != null else Rect2(Vector2.ZERO, texture.get_size())
+	_used_rect_cache[texture] = rect
+	return rect
 
 
 func _on_upgrade_acquired(_upgrade: Upgrade) -> void:
