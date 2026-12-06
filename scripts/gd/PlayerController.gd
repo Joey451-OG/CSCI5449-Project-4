@@ -54,6 +54,8 @@ var _size_tween: Tween
 @onready var player_sprite: AnimatedSprite2D = $PlayerSprite
 ## Little "∞" above the player, shown while invulnerable (dashing or hurt).
 @onready var invulnerable_icon: CanvasItem = $InvulnerableIcon
+## Billy's hitbox; melee enemies measure their weapon against it (distance_to_hitbox()).
+@onready var hitbox: CollisionShape2D = $CollisionShape2D
 
 var health: float
 
@@ -270,6 +272,34 @@ func _get_animation_length(anim: StringName) -> float:
 	for i in frames.get_frame_count(anim):
 		total_duration += frames.get_frame_duration(anim, i)
 	return total_duration / speed
+
+## Center of Billy's hitbox (CollisionShape2D) in global coordinates.
+func get_hitbox_center() -> Vector2:
+	return hitbox.global_position
+
+## Distance from a global point to the edge of Billy's hitbox (0 or less when inside).
+## Follows the hitbox's size, so a bulked-up Billy is easier to reach. Melee enemies use
+## this to tell whether their weapon touches him.
+func distance_to_hitbox(point: Vector2) -> float:
+	var xform := hitbox.global_transform
+	var local := xform.affine_inverse() * point
+	var scale_factor := xform.get_scale().x  # Billy is always scaled evenly.
+	var shape := hitbox.shape
+	var dist: float
+	if shape is CapsuleShape2D:
+		var capsule := shape as CapsuleShape2D
+		var half_segment := maxf(capsule.height * 0.5 - capsule.radius, 0.0)
+		var closest := Vector2(0.0, clampf(local.y, -half_segment, half_segment))
+		dist = local.distance_to(closest) - capsule.radius
+	elif shape is CircleShape2D:
+		dist = local.length() - (shape as CircleShape2D).radius
+	elif shape is RectangleShape2D:
+		var half := (shape as RectangleShape2D).size * 0.5
+		var outside := (local.abs() - half).max(Vector2.ZERO)
+		dist = outside.length() if outside != Vector2.ZERO else maxf(absf(local.x) - half.x, absf(local.y) - half.y)
+	else:
+		dist = local.length()
+	return dist * scale_factor
 
 ## True while the "hurt" animation is playing after taking damage.
 func is_hurt() -> bool:

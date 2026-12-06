@@ -7,14 +7,11 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lancer"]
 size = Vector2(64, 80)
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_speartip"]
-
 [node name="LancerEnemy" type="CharacterBody2D" unique_id=1782489632]
 motion_mode = 1
 script = ExtResource("1_lancer")
 SPEED = 120.0
 MAX_HEALTH = 120.0
-ATTACK_RANGE = 270.0
 ATTACK_DAMAGE = 20.0
 ATTACK_COOLDOWN = 1.2
 WANDER_GROUP_DISTANCE = 300.0
@@ -32,10 +29,3 @@ shape = SubResource("RectangleShape2D_lancer")
 [node name="HealthBar" parent="." unique_id=1075331300 instance=ExtResource("3_lancer")]
 position = Vector2(0, -200)
 scale = Vector2(0.5, 0.5)
-
-[node name="SpearTip" type="Area2D" parent="." unique_id=72127089]
-position = Vector2(-46, -157)
-monitorable = false
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="SpearTip" unique_id=564879196]
-shape = SubResource("CircleShape2D_speartip")

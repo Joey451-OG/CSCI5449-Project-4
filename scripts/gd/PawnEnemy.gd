@@ -2,15 +2,16 @@
 class_name PawnEnemy
 extends BaseEnemy
 
+## The Attack frame whose axe swipe can hit.
 @export var ATTACK_FRAME := 2
+## The axe swipe on ATTACK_FRAME, as Vector3(x, y, radius) in sprite pixels from the frame's
+## center, facing right. Measured from Pawn_Interact Axe.png (the swipe in front of the pawn
+## spans about x 15..57, y 8..35); update it if the sprite frames change.
+@export var AXE_HITBOX := Vector3(36, 22, 22)
 
 @export_group("Boss")
 ## Given to the player by each Boss Pawn hit (restarts its timer if they already have it).
 @export var BOSS_BLEED: Upgrade = preload("res://resources/upgrades/bleed.tres")
-
-## True once this pass through ATTACK_FRAME has hit, so a hit lands once per swing
-## (bleeding players have no i-frames to stop repeat hits).
-var _swing_has_hit := false
 
 func _process(_delta: float) -> void:
 	if Engine.is_editor_hint():
@@ -23,20 +24,30 @@ func _process(_delta: float) -> void:
 		STATE.MOVING:
 			_play_anim("Run")
 		STATE.ATTACKING:
+			sprite.flip_h = _attack_flip
 			_play_anim("Attack")
-			_perform_attack()
 		STATE.DEAD:
 			if sprite != null:
 				sprite.stop()
 
-func _perform_attack() -> void:
-	if sprite.frame != ATTACK_FRAME:
-		_swing_has_hit = false
-		return
-	if _player != null and not _swing_has_hit:
-		_swing_has_hit = true
-		# A hit that lands (not into i-frames or a dash) makes a Boss Pawn's target bleed.
-		var lands := not _player.is_invulnerable() and _player.current_state != Player.STATE.DEAD
-		_player.take_damage(ATTACK_DAMAGE)
-		if is_boss and lands and BOSS_BLEED != null and _player.current_state != Player.STATE.DEAD:
-			_player.add_upgrade(BOSS_BLEED)
+func _physics_process(delta: float) -> void:
+	if not Engine.is_editor_hint() and current_state == STATE.ATTACKING:
+		# Attack loops while the player stays in reach. Each swing can hit once (bleeding
+		# players have no i-frames to stop repeat hits), and turns to face the player first.
+		if sprite.animation == &"Attack" and sprite.frame != ATTACK_FRAME:
+			_attack_has_hit = false
+			if sprite.frame == 0 and _player != null:
+				_attack_flip = _player.get_hitbox_center().x < global_position.x
+	super(delta)
+
+func _get_weapon_hitbox(anim: StringName, frame: int) -> Vector3:
+	if anim == &"Attack" and frame == ATTACK_FRAME:
+		return AXE_HITBOX
+	return Vector3.ZERO
+
+## A Boss Pawn hit that lands (not into i-frames or a dash) makes the player bleed.
+func _on_weapon_hit(player: Player) -> void:
+	var lands := not player.is_invulnerable()
+	player.take_damage(ATTACK_DAMAGE)
+	if is_boss and lands and BOSS_BLEED != null and player.current_state != Player.STATE.DEAD:
+		player.add_upgrade(BOSS_BLEED)

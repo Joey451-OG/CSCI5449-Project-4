@@ -12,7 +12,6 @@ motion_mode = 1
 script = ExtResource("1_pawn")
 SPEED = 90.0
 MAX_HEALTH = 60.0
-ATTACK_RANGE = 120.0
 ATTACK_DAMAGE = 8.0
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1988385579]
