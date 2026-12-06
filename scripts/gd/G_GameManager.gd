@@ -34,14 +34,30 @@ enum Enemy { PAWN, LANCER, ARCHER, MONK, BOSS_PAWN, BOSS_LANCER, BOSS_ARCHER, BO
 ## to how many of it spawn; leave a type out for none. Add a line to add a wave.
 ## For BOSS_LANCER the count is how many groups spawn (see BOSS_GROUP_SIZE).
 const WAVES: Array[Dictionary] = [
-	{ Enemy.BOSS_MONK: 1 },
 	{ Enemy.PAWN: 2 },
 	{ Enemy.PAWN: 3, Enemy.MONK: 1 },
-	{ Enemy.PAWN: 2, Enemy.LANCER: 2, Enemy.MONK: 1 },
-	{ Enemy.LANCER: 5, Enemy.MONK: 3 },
-	{ Enemy.ARCHER: 3, Enemy.MONK: 1 },
-	{ Enemy.LANCER: 4, Enemy.ARCHER: 2, Enemy.MONK: 2 },
+	{ Enemy.PAWN: 2, Enemy.ARCHER: 1, Enemy.MONK: 1 },
+	{ Enemy.PAWN: 5, Enemy.MONK: 2 },
+	{ Enemy.BOSS_PAWN: 1 },
+	# Boss 1 ^^^^
+	{ Enemy.LANCER: 2, Enemy.MONK: 3 },
+	{ Enemy.LANCER: 2, Enemy.ARCHER: 1, Enemy.MONK: 1, Enemy.PAWN: 1 },
 	{ Enemy.PAWN: 3, Enemy.LANCER: 2, Enemy.ARCHER: 3, Enemy.MONK: 2 },
+	{ Enemy.LANCER: 3, Enemy.ARCHER: 2 ,Enemy.MONK: 5},
+	{ Enemy.BOSS_MONK: 1, Enemy.PAWN: 2},
+	# Boss 2 ^^^^^
+	{ Enemy.LANCER: 4 },
+	{ Enemy.PAWN: 4, Enemy.ARCHER: 2, Enemy.BOSS_PAWN: 1, Enemy.MONK: 3 },
+	{ Enemy.LANCER: 2, Enemy.PAWN: 3, Enemy.ARCHER: 1, Enemy.MONK: 4 },
+	{ Enemy.LANCER: 6, Enemy.MONK: 3 },
+	{ Enemy.BOSS_LANCER: 1, Enemy.MONK: 1 },
+	# Boss 3 ^^^
+	{ Enemy.PAWN: 4, Enemy.MONK: 2 },
+	{ Enemy.ARCHER: 2, Enemy.PAWN: 2, Enemy.BOSS_MONK: 2, Enemy.MONK: 2 },
+	{ Enemy.LANCER: 2, Enemy.ARCHER: 3, Enemy.BOSS_PAWN: 2, Enemy.BOSS_MONK: 1, Enemy.MONK: 5 },
+	{ Enemy.ARCHER: 6, Enemy.MONK: 3 },
+	{ Enemy.BOSS_ARCHER: 1, Enemy.MONK: 2, Enemy.PAWN: 2 },
+	# Boss 4 ^^^
 ]
 ## After the last entry in WAVES, the game keeps repeating it, with every count growing by
 ## this fraction per extra wave (0.25 = +25% each wave, rounded up). 0 = repeat it unchanged.
