@@ -18,9 +18,41 @@ const UPGRADE_CHOICES := 3
 const COUNTDOWN_FROM := 3
 ## Seconds each countdown number stays on screen.
 const COUNTDOWN_STEP_SECONDS := 1.0
-## Seconds between picking an upgrade and the countdown starting, so the upgrade
+## Seconds between picking an upgrade and asthe countdown starting, so the upgrade
 ## sound doesn't drown out the first countdown tick.
 const COUNTDOWN_DELAY_AFTER_UPGRADE := 0.5
+
+#region Waves
+## Enemy types a wave can contain (see WAVES).
+enum Enemy { PAWN, LANCER, ARCHER, MONK }
+
+## What spawns in each wave, in order: WAVES[0] is wave 1. Each entry maps an Enemy type
+## to how many of it spawn; leave a type out for none. Add a line to add a wave.
+const WAVES: Array[Dictionary] = [
+	{ Enemy.PAWN: 2 },
+	{ Enemy.PAWN: 3, Enemy.MONK: 1 },
+	{ Enemy.PAWN: 2, Enemy.LANCER: 2, Enemy.MONK: 1 },
+	{ Enemy.LANCER: 5, Enemy.MONK: 3 },
+	{ Enemy.ARCHER: 3, Enemy.MONK: 1 },
+	{ Enemy.LANCER: 4, Enemy.ARCHER: 2, Enemy.MONK: 2 },
+	{ Enemy.PAWN: 3, Enemy.LANCER: 2, Enemy.ARCHER: 3, Enemy.MONK: 2 },
+]
+## After the last entry in WAVES, the game keeps repeating it, with every count growing by
+## this fraction per extra wave (0.25 = +25% each wave, rounded up). 0 = repeat it unchanged.
+const ENDLESS_GROWTH_PER_WAVE := 0.25
+
+## How many of each Enemy type spawn in the given wave (1 = first wave).
+func get_wave_composition(wave_number: int) -> Dictionary:
+	if WAVES.is_empty():
+		return {}
+	var index := clampi(wave_number - 1, 0, WAVES.size() - 1)
+	var waves_past_end := maxi(wave_number - WAVES.size(), 0)
+	var scale := 1.0 + ENDLESS_GROWTH_PER_WAVE * waves_past_end
+	var composition := {}
+	for type: Enemy in WAVES[index]:
+		composition[type] = ceili(int(WAVES[index][type]) * scale)
+	return composition
+#endregion
 
 #region Sound effects
 ## Every sound effect in the game. Play one with GGameManager.play_sfx(GGameManager.Sfx.X).
@@ -122,13 +154,19 @@ func restart_game() -> void:
 	start_waves()
 
 
-## Spawns one wave from the current scene's EnemySpawner. Returns the spawned enemies.
+## Spawns the spawner's next wave, using get_wave_composition() for what it contains.
+## Returns the spawned enemies. Start waves with _start_next_wave(), not this.
 func spawn_wave() -> Array[BaseEnemy]:
 	var spawner := get_current_spawner()
 	if spawner == null:
 		push_warning("GameManager: no EnemySpawner in the current scene.")
 		return []
-	return spawner.spawn_wave()
+	var wave := get_wave_composition(spawner.wave_number + 1)
+	return spawner.spawn_wave(
+		wave.get(Enemy.PAWN, 0),
+		wave.get(Enemy.LANCER, 0),
+		wave.get(Enemy.ARCHER, 0),
+		wave.get(Enemy.MONK, 0))
 
 
 func get_player() -> Player:
@@ -205,7 +243,7 @@ func _start_next_wave() -> void:
 	if player == null or player.current_state == Player.STATE.DEAD:
 		return
 	play_sfx(Sfx.COUNTDOWN_GO)
-	_spawner.spawn_wave()
+	spawn_wave()
 
 
 ## Plays a sound effect from SFX_PATHS. Returns its player (freed when the sound ends),

@@ -7,12 +7,6 @@ signal wave_spawned(wave_number: int, enemies: Array[BaseEnemy])
 ## Emitted when every enemy from this spawner's waves has died or been freed.
 signal wave_cleared(wave_number: int)
 
-@export_group("Wave Composition")
-@export var PAWN_COUNT := 3
-@export var LANCER_COUNT := 0
-@export var ARCHER_COUNT := 1
-@export var MONK_COUNT := 0
-
 @export_group("Spawn Area")
 ## Enemies spawn at random points inside this radius around the spawner.
 @export var SPAWN_RADIUS := 300.0:
@@ -48,12 +42,9 @@ func _draw() -> void:
 		return
 	draw_arc(Vector2.ZERO, SPAWN_RADIUS, 0.0, TAU, 64, Color.YELLOW, 2.0)
 
-## Spawns one wave using the exported counts. Returns the spawned enemies.
-func spawn_wave() -> Array[BaseEnemy]:
-	return spawn_custom_wave(PAWN_COUNT, LANCER_COUNT, ARCHER_COUNT, MONK_COUNT)
-
-## Spawns one wave with explicit counts, ignoring the exported ones.
-func spawn_custom_wave(pawns: int, lancers: int, archers: int, monks: int) -> Array[BaseEnemy]:
+## Spawns one wave with these counts. Returns the spawned enemies. What each wave contains
+## is set in GGameManager's Waves section (GGameManager.spawn_wave() calls this).
+func spawn_wave(pawns: int, lancers: int, archers: int, monks: int) -> Array[BaseEnemy]:
 	wave_number += 1
 	var spawned: Array[BaseEnemy] = []
 	_spawn_type(pawn_scene, pawns, spawned)

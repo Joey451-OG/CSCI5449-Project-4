@@ -18,9 +18,6 @@ zoom = Vector2(0.4, 0.4)
 
 [node name="EnemySpawner" type="Node2D" parent="." unique_id=642088087]
 script = ExtResource("2_uu6xs")
-LANCER_COUNT = 3
-ARCHER_COUNT = 3
-MONK_COUNT = 3
 SPAWN_RADIUS = 800.0
 MIN_DISTANCE_FROM_PLAYER = 100.0
 metadata/_custom_type_script = "uid://daynb76lbtesl"
