@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BulkingBombs" format=3 uid="uid://b2j01607cjdih"]
+
+[ext_resource type="Texture2D" uid="uid://cri4vo7lbbuhn" path="res://sprites/Game-Icon-Pack-v1.4-PNG/no-padding/256px/white/3-gear/sword.png" id="1_k6g0v"]
+[ext_resource type="Script" uid="uid://bfekxnengyv1u" path="res://scripts/gd/upgrades/BulkingBombsUpgrade.gd" id="1_yvf4l"]
+
+[resource]
+script = ExtResource("1_yvf4l")
+id = &"bulking_bomb"
+display_name = "Bulking Bomb"
+description = "Bulk-up Billy's bombs."
+icon = ExtResource("1_k6g0v")
+max_stacks = 5
+metadata/_custom_type_script = "uid://dvromsuw1752w"

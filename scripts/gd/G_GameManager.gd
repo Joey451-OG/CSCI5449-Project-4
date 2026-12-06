@@ -7,12 +7,13 @@ var ALL_UPGRADES: Array[Upgrade] = [
 	preload("res://resources/upgrades/blast_bolt.tres"),
 	preload("res://resources/upgrades/bigger_bolt.tres"),
 	preload("res://resources/upgrades/bulking_bonanza.tres"),
+	preload("res://resources/upgrades/bulking_bomb.tres")
 ]
 ## Always offered below the regular choices; picking it is that screen's one pick.
 ## Not in ALL_UPGRADES, so it never takes one of the UPGRADE_CHOICES slots.
 var HEAL_UPGRADE: Upgrade = preload("res://resources/upgrades/heal.tres")
 
-## How many upgrades to offer after each cleared wave.
+## How many upgrades to offer after each cleared waveas
 const UPGRADE_CHOICES := 3
 ## Each wave starts after a countdown from this number, shown in the middle of the screen.
 const COUNTDOWN_FROM := 3
@@ -68,6 +69,11 @@ const BOSS_GROUP_SIZE := {
 func is_boss_type(type: int) -> bool:
 	return BOSS_HEALTH_MULTIPLIER.has(type)
 
+## A boss wave is one whose first listed type in WAVES is a boss (it plays BOSS_MUSIC_PATH).
+func is_boss_wave(wave_number: int) -> bool:
+	var wave := get_wave_composition(wave_number)
+	return not wave.is_empty() and is_boss_type(wave.keys()[0])
+
 ## How many of each Enemy type spawn in the given wave (1 = first wave).
 func get_wave_composition(wave_number: int) -> Dictionary:
 	if WAVES.is_empty():
@@ -79,6 +85,58 @@ func get_wave_composition(wave_number: int) -> Dictionary:
 	for type: Enemy in WAVES[index]:
 		composition[type] = ceili(int(WAVES[index][type]) * scale)
 	return composition
+#endregion
+
+#region Music
+## Looping background music: BOSS_MUSIC_PATH during boss waves (see is_boss_wave()), otherwise
+## MAIN_MUSIC_PATH. The track is picked when each wave's countdown starts and only changes
+## (with a fade) when it differs from what's playing. Plays on MUSIC_BUS, keeps playing while
+## paused and across a Restart.
+const MAIN_MUSIC_PATH := "res://audio/main_bgk.mp3"
+const BOSS_MUSIC_PATH := "res://audio/boss_music.mp3"
+const MUSIC_BUS := &"Music"
+const MUSIC_VOLUME_DB := 0.0
+## Seconds to fade the old track out, and the new one in, when switching.
+const MUSIC_FADE_SECONDS := 0.75
+
+var _music_player: AudioStreamPlayer = null
+var _music_path := ""
+var _music_tween: Tween
+
+
+## Switches to the track at path (fading out the current one) unless it's already playing.
+func play_music(path: String) -> void:
+	if path == _music_path:
+		return
+	_music_path = path
+	var stream := load(path) as AudioStream if ResourceLoader.exists(path) else null
+	if stream == null:
+		push_warning("GameManager: music \"%s\" not found." % path)
+		return
+	if _music_player == null:
+		_music_player = AudioStreamPlayer.new()
+		_music_player.process_mode = Node.PROCESS_MODE_ALWAYS
+		var has_bus := AudioServer.get_bus_index(MUSIC_BUS) != -1
+		if not has_bus:
+			push_warning("GameManager: audio bus \"%s\" not found; music will play on Master." % MUSIC_BUS)
+		_music_player.bus = MUSIC_BUS if has_bus else &"Master"
+		# Loop by restarting, since the imported tracks don't loop on their own.
+		_music_player.finished.connect(_music_player.play)
+		add_child(_music_player)
+	if _music_tween != null:
+		_music_tween.kill()
+	_music_tween = _music_player.create_tween()
+	if _music_player.playing:
+		_music_tween.tween_property(_music_player, "volume_db", -60.0, MUSIC_FADE_SECONDS)
+	_music_tween.tween_callback(func() -> void:
+		_music_player.stream = stream
+		_music_player.volume_db = -60.0
+		_music_player.play())
+	_music_tween.tween_property(_music_player, "volume_db", MUSIC_VOLUME_DB, MUSIC_FADE_SECONDS)
+
+
+func _update_music_for_wave(wave_number: int) -> void:
+	play_music(BOSS_MUSIC_PATH if is_boss_wave(wave_number) else MAIN_MUSIC_PATH)
 #endregion
 
 #region Sound effects
@@ -252,6 +310,8 @@ func _offer_upgrades(wave_number: int) -> void:
 func _start_next_wave() -> void:
 	_countdown_id += 1
 	var id := _countdown_id
+	if is_instance_valid(_spawner):
+		_update_music_for_wave(_spawner.wave_number + 1)
 	for number in range(COUNTDOWN_FROM, 0, -1):
 		GSharedBus.wave_countdown_tick.emit(number, COUNTDOWN_STEP_SECONDS)
 		play_sfx(Sfx.COUNTDOWN_TICK)
