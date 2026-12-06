@@ -73,9 +73,13 @@ const BOSS_HEALTH_MULTIPLIER := {
 ## Boss size as a multiple of the normal enemy's. Bigger also means slower and longer reach.
 const BOSS_SIZE_MULTIPLIER := {
 	Enemy.BOSS_PAWN: 1.6,
-	Enemy.BOSS_LANCER: 1.25,
+	Enemy.BOSS_LANCER: 1.5625,  # 1.25 × 1.25.
 	Enemy.BOSS_ARCHER: 1.5,
 	Enemy.BOSS_MONK: 1.5,
+}
+## Boss SPEED as a multiple of the normal enemy's (before the size slowdown). Missing = 1.
+const BOSS_SPEED_MULTIPLIER := {
+	Enemy.BOSS_PAWN: 1.5,
 }
 ## How many enemies one boss of this type is, spawned close together. Missing = 1.
 const BOSS_GROUP_SIZE := {

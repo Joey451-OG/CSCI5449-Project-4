@@ -84,7 +84,8 @@ func _spawn_group(type: int, out: Array[BaseEnemy]) -> void:
 		var enemy := _spawn_enemy(scene, pos, out)
 		if enemy != null and boss:
 			enemy.make_boss(GGameManager.BOSS_HEALTH_MULTIPLIER[type],
-				GGameManager.BOSS_SIZE_MULTIPLIER.get(type, 1.0))
+				GGameManager.BOSS_SIZE_MULTIPLIER.get(type, 1.0),
+				GGameManager.BOSS_SPEED_MULTIPLIER.get(type, 1.0))
 
 ## Number of enemies from this spawner that are still alive.
 func get_alive_count() -> int:

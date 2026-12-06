@@ -91,10 +91,13 @@ func _ready() -> void:
 	_stop_wandering()
 	_update_health_bar(true)
 
-## Turns this enemy into a boss: more max health, bigger, and is_boss set for its ability.
-## Call before it enters the tree (EnemySpawner does).
-func make_boss(health_multiplier: float, size_multiplier_: float) -> void:
+## Turns this enemy into a boss: more max health, bigger, faster or slower, always tracking
+## the player (DETECT_RANGE = INF), and is_boss set for its ability. Call before it enters
+## the tree (EnemySpawner does).
+func make_boss(health_multiplier: float, size_multiplier_: float, speed_multiplier := 1.0) -> void:
 	is_boss = true
+	DETECT_RANGE = INF
+	SPEED *= speed_multiplier
 	_boss_health_multiplier = health_multiplier
 	_boss_size_multiplier = size_multiplier_
 
@@ -171,7 +174,8 @@ func _draw() -> void:
 ## Override in subclasses (call super()) to add extra range circles.
 func _draw_debug_circles() -> void:
 	draw_arc(Vector2.ZERO, get_attack_range(), 0.0, TAU, 64, Color.RED, 2.0)
-	draw_arc(Vector2.ZERO, DETECT_RANGE, 0.0, TAU, 64, Color.GREEN, 2.0)
+	if is_finite(DETECT_RANGE):  # Bosses track the player from anywhere (INF).
+		draw_arc(Vector2.ZERO, DETECT_RANGE, 0.0, TAU, 64, Color.GREEN, 2.0)
 
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
