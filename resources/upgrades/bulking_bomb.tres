@@ -9,5 +9,6 @@ id = &"bulking_bomb"
 display_name = "Bulking Bomb"
 description = "Bulk-up Billy's bombs."
 icon = ExtResource("1_k6g0v")
-max_stacks = 5
+max_stacks = 4
+affects_enemies = true
 metadata/_custom_type_script = "uid://dvromsuw1752w"
