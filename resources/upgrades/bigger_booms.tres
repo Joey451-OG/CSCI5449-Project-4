@@ -9,4 +9,4 @@ id = &"bigger_booms"
 display_name = "Bigger Booms"
 description = "Billy's blasts become bodaciously bigger."
 icon = ExtResource("1_013xf")
-max_stacks = 0
+max_stacks = 4

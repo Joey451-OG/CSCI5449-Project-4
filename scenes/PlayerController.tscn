@@ -40,7 +40,7 @@ script = ExtResource("5_t6qk1")
 [node name="Shadows" type="Node2D" parent="." unique_id=887666446]
 
 [node name="AimShadow" type="Sprite2D" parent="Shadows" unique_id=500153253]
-position = Vector2(634.00006, 0)
+position = Vector2(528, 0)
 scale = Vector2(5, 5)
 texture = ExtResource("6_iqnxw")
 
