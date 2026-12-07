@@ -7,6 +7,8 @@ extends CanvasLayer
 @onready var resume_button: Button = %ResumeButton
 @onready var restart_button: Button = %RestartButton
 @onready var quit_button: Button = %QuitButton
+## "Endless Mode", shown while the run is past the preset waves.
+@onready var endless_label: Label = %EndlessLabel
 
 
 func _ready() -> void:
@@ -37,6 +39,7 @@ func _can_pause() -> bool:
 
 func _pause() -> void:
 	get_tree().paused = true
+	endless_label.visible = GGameManager.is_in_endless_mode()
 	show()
 	resume_button.grab_focus.call_deferred()
 

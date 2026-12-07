@@ -92,3 +92,27 @@ theme_override_font_sizes/font_size = 160
 text = "3"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="HighestWaveMargin" type="MarginContainer" parent="."]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="HighestWaveLabel" type="Label" parent="HighestWaveMargin"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "Highest Wave: 0"
+horizontal_alignment = 2

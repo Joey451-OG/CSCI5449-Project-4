@@ -3,6 +3,8 @@ extends CanvasLayer
 ## player's pick to GGameManager. Runs while the game is paused (process_mode = Always).
 
 @onready var title: Label = %Title
+## "Endless Mode", shown while the run is past the preset waves.
+@onready var endless_label: Label = %EndlessLabel
 @onready var cards: HBoxContainer = %Cards
 ## Holds the smaller Heal card below the regular cards (GGameManager.HEAL_UPGRADE).
 @onready var heal_slot: Container = %HealSlot
@@ -15,6 +17,7 @@ func _ready() -> void:
 
 func _on_upgrade_choices_offered(wave_number: int, choices: Array[Upgrade]) -> void:
 	title.text = "Wave %d cleared! Choose an upgrade" % wave_number
+	endless_label.visible = GGameManager.is_endless_wave(wave_number)
 	for child in cards.get_children():
 		cards.remove_child(child)
 		child.queue_free()

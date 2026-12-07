@@ -1,0 +1,90 @@
+[gd_scene format=3 uid="uid://dxb66v33qe5ki"]
+
+[ext_resource type="Script" uid="uid://crcw23ckb1re1" path="res://scripts/gd/EndlessIntroMenu.gd" id="1_endless"]
+[ext_resource type="FontFile" uid="uid://b5kohhqq05f5y" path="res://fonts/P052-Roman.otf" id="2_4tx7e"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_gy5v3"]
+font = ExtResource("2_4tx7e")
+font_size = 64
+shadow_size = 5
+shadow_color = Color(0, 0, 0, 0.4745098)
+
+[sub_resource type="LabelSettings" id="LabelSettings_jhmhy"]
+font = ExtResource("2_4tx7e")
+font_size = 32
+shadow_size = 5
+shadow_color = Color(0, 0, 0, 0.4745098)
+
+[node name="EndlessIntroMenu" type="CanvasLayer" unique_id=1353788332]
+process_mode = 3
+layer = 20
+script = ExtResource("1_endless")
+
+[node name="Dim" type="ColorRect" parent="." unique_id=57223532]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.7)
+
+[node name="Center" type="CenterContainer" parent="." unique_id=1064837740]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center" unique_id=329418201]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Center/VBox" unique_id=1310613843]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.45, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 56
+text = "Endless Mode"
+label_settings = SubResource("LabelSettings_gy5v3")
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="Center/VBox" unique_id=2112360384]
+custom_minimum_size = Vector2(720, 0)
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "You've cleared all the main game waves and are now entering Endless mode! Enemy spawns will now be randomized. Would you like to continue?"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="WavesLabel" type="Label" parent="Center/VBox" unique_id=796030759]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.45, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "Current Wave: 20    Highest Wave: 20"
+label_settings = SubResource("LabelSettings_jhmhy")
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Center/VBox" unique_id=1058201735]
+layout_mode = 2
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="BackOutButton" type="Button" parent="Center/VBox/Buttons" unique_id=1058143558]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Back Out"
+
+[node name="BeginButton" type="Button" parent="Center/VBox/Buttons" unique_id=1183944191]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Begin"

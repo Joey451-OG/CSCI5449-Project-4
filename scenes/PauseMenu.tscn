@@ -1,13 +1,20 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dcrs6v4e88fvg"]
 
-[ext_resource type="Script" path="res://scripts/gd/PauseMenu.gd" id="1_pause"]
+[ext_resource type="Script" uid="uid://b61ymc1cqq0bb" path="res://scripts/gd/PauseMenu.gd" id="1_pause"]
+[ext_resource type="FontFile" uid="uid://b5kohhqq05f5y" path="res://fonts/P052-Roman.otf" id="2_g4jo0"]
 
-[node name="PauseMenu" type="CanvasLayer"]
+[sub_resource type="LabelSettings" id="LabelSettings_komsw"]
+font = ExtResource("2_g4jo0")
+font_size = 64
+shadow_size = 5
+shadow_color = Color(0, 0, 0, 0.4745098)
+
+[node name="PauseMenu" type="CanvasLayer" unique_id=1957703023]
 process_mode = 3
 layer = 15
 script = ExtResource("1_pause")
 
-[node name="Dim" type="ColorRect" parent="."]
+[node name="Dim" type="ColorRect" parent="." unique_id=1302922683]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -15,18 +22,18 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.6)
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="CenterContainer" parent="." unique_id=1683032271]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBox" type="VBoxContainer" parent="Center"]
+[node name="VBox" type="VBoxContainer" parent="Center" unique_id=1960813955]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Title" type="Label" parent="Center/VBox"]
+[node name="Title" type="Label" parent="Center/VBox" unique_id=425913692]
 layout_mode = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 10
@@ -34,7 +41,18 @@ theme_override_font_sizes/font_size = 64
 text = "Paused"
 horizontal_alignment = 1
 
-[node name="ResumeButton" type="Button" parent="Center/VBox"]
+[node name="EndlessLabel" type="Label" parent="Center/VBox" unique_id=651669025]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.45, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 32
+text = "Endless Mode"
+label_settings = SubResource("LabelSettings_komsw")
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="Center/VBox" unique_id=1084303074]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 56)
 layout_mode = 2
@@ -42,7 +60,7 @@ size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 28
 text = "Resume"
 
-[node name="RestartButton" type="Button" parent="Center/VBox"]
+[node name="RestartButton" type="Button" parent="Center/VBox" unique_id=886221021]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 56)
 layout_mode = 2
@@ -50,7 +68,7 @@ size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 28
 text = "Restart"
 
-[node name="QuitButton" type="Button" parent="Center/VBox"]
+[node name="QuitButton" type="Button" parent="Center/VBox" unique_id=1127325272]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 56)
 layout_mode = 2

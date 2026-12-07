@@ -1,13 +1,20 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://brvcyfbd6lyyg"]
 
-[ext_resource type="Script" path="res://scripts/gd/GameOverMenu.gd" id="1_gameover"]
+[ext_resource type="Script" uid="uid://dkbbv5bsyl6n8" path="res://scripts/gd/GameOverMenu.gd" id="1_gameover"]
+[ext_resource type="FontFile" uid="uid://b5kohhqq05f5y" path="res://fonts/P052-Roman.otf" id="2_a3yl0"]
 
-[node name="GameOverMenu" type="CanvasLayer"]
+[sub_resource type="LabelSettings" id="LabelSettings_0ob6d"]
+font = ExtResource("2_a3yl0")
+font_size = 32
+shadow_size = 5
+shadow_color = Color(0, 0, 0, 0.4745098)
+
+[node name="GameOverMenu" type="CanvasLayer" unique_id=1358236175]
 process_mode = 3
 layer = 20
 script = ExtResource("1_gameover")
 
-[node name="Dim" type="ColorRect" parent="."]
+[node name="Dim" type="ColorRect" parent="." unique_id=545397087]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -15,18 +22,18 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.7)
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="CenterContainer" parent="." unique_id=1562225839]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBox" type="VBoxContainer" parent="Center"]
+[node name="VBox" type="VBoxContainer" parent="Center" unique_id=1644328694]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Title" type="Label" parent="Center/VBox"]
+[node name="Title" type="Label" parent="Center/VBox" unique_id=411335428]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9, 0.2, 0.2, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -35,7 +42,19 @@ theme_override_font_sizes/font_size = 64
 text = "Game Over"
 horizontal_alignment = 1
 
-[node name="RestartButton" type="Button" parent="Center/VBox"]
+[node name="EndlessStats" type="Label" parent="Center/VBox" unique_id=1012580183]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.45, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 32
+text = "Wave Reached: 0
+Highest Wave: 0"
+label_settings = SubResource("LabelSettings_0ob6d")
+horizontal_alignment = 1
+
+[node name="RestartButton" type="Button" parent="Center/VBox" unique_id=21757986]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 56)
 layout_mode = 2
@@ -43,7 +62,7 @@ size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 28
 text = "Restart"
 
-[node name="QuitButton" type="Button" parent="Center/VBox"]
+[node name="QuitButton" type="Button" parent="Center/VBox" unique_id=1273490920]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 56)
 layout_mode = 2

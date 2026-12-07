@@ -30,9 +30,10 @@ const COUNTDOWN_DELAY_AFTER_UPGRADE := 0.5
 ## of mini-bosses, BOSS_MONK casts a damaging zone on the player.
 enum Enemy { PAWN, LANCER, ARCHER, MONK, BOSS_PAWN, BOSS_LANCER, BOSS_ARCHER, BOSS_MONK }
 
-## What spawns in each wave, in order: WAVES[0] is wave 1. Each entry maps an Enemy type
-## to how many of it spawn; leave a type out for none. Add a line to add a wave.
+## What spawns in each preset wave, in order: WAVES[0] is wave 1. Each entry maps an Enemy
+## type to how many of it spawn; leave a type out for none. Add a line to add a wave.
 ## For BOSS_LANCER the count is how many groups spawn (see BOSS_GROUP_SIZE).
+## These are the built-in waves; players can replace them in WAVE_FILE_PATH (see "Wave file").
 const WAVES: Array[Dictionary] = [
 	{ Enemy.PAWN: 2 },
 	{ Enemy.PAWN: 3, Enemy.MONK: 1 },
@@ -59,9 +60,52 @@ const WAVES: Array[Dictionary] = [
 	{ Enemy.BOSS_ARCHER: 1, Enemy.MONK: 2, Enemy.PAWN: 2 },
 	# Boss 4 ^^^
 ]
-## After the last entry in WAVES, the game keeps repeating it, with every count growing by
-## this fraction per extra wave (0.25 = +25% each wave, rounded up). 0 = repeat it unchanged.
-const ENDLESS_GROWTH_PER_WAVE := 0.25
+## Endless mode starts once every preset wave is cleared. Each endless wave spawns
+## a number of enemies, and each enemy's type is picked at random, weighted by these
+## percentages (they're relative chances, so they don't have to add up to 100).
+const ENDLESS_PERCENTAGES := {
+	Enemy.PAWN: 30.0,
+	Enemy.LANCER: 25.0,
+	Enemy.ARCHER: 20.0,
+	Enemy.MONK: 15.0,
+	Enemy.BOSS_PAWN: 4.0,
+	Enemy.BOSS_LANCER: 2.0,
+	Enemy.BOSS_ARCHER: 2.0,
+	Enemy.BOSS_MONK: 2.0,
+}
+## Added to every ENDLESS_PERCENTAGES (and ENDLESS_BOSS_PERCENTAGES) entry after each endless
+## wave is cleared (a flat +5%, not 5% of the value), so rarer types become more common.
+## Each stops at 100%.
+const ENDLESS_PERCENT_GROWTH_PER_WAVE := 5.0
+## Enemies in the first endless wave. After that the count randomly goes up 1, down 1 or
+## stays the same (a third each) every wave, kept between ENDLESS_MIN_ENEMIES and
+## ENDLESS_MAX_ENEMIES. A boss group (BOSS_GROUP_SIZE) counts as all of its enemies.
+const ENDLESS_START_ENEMIES := 12
+const ENDLESS_MIN_ENEMIES := 12
+const ENDLESS_MAX_ENEMIES := 25
+
+## In endless mode every wave whose number is a multiple of this is a boss wave, like
+## waves 5, 10, 15 and 20 in WAVES. Boss waves (and only they) play the boss music: a boss
+## that turns up in a normal endless wave doesn't make it a boss wave.
+const ENDLESS_BOSS_WAVE_EVERY := 5
+## Like ENDLESS_PERCENTAGES, for boss waves: bosses are likely. The first enemy of a boss
+## wave is always a boss (picked using just the boss entries).
+const ENDLESS_BOSS_PERCENTAGES := {
+	Enemy.PAWN: 15.0,
+	Enemy.LANCER: 10.0,
+	Enemy.ARCHER: 10.0,
+	Enemy.MONK: 15.0,
+	Enemy.BOSS_PAWN: 20.0,
+	Enemy.BOSS_LANCER: 10.0,
+	Enemy.BOSS_ARCHER: 10.0,
+	Enemy.BOSS_MONK: 10.0,
+}
+## Enemies in the first endless boss wave; after that it goes up 1, down 1 or stays the same
+## each boss wave, like ENDLESS_START_ENEMIES, kept between these two. Boss waves and normal
+## waves each keep their own count.
+const ENDLESS_BOSS_START_ENEMIES := 3
+const ENDLESS_BOSS_MIN_ENEMIES := 3
+const ENDLESS_BOSS_MAX_ENEMIES := 10
 
 ## Boss max health as a multiple of the normal enemy's.
 const BOSS_HEALTH_MULTIPLIER := {
@@ -89,22 +133,265 @@ const BOSS_GROUP_SIZE := {
 func is_boss_type(type: int) -> bool:
 	return BOSS_HEALTH_MULTIPLIER.has(type)
 
-## A boss wave is one whose first listed type in WAVES is a boss (it plays BOSS_MUSIC_PATH).
+## A boss wave plays BOSS_MUSIC_PATH. A preset wave is one when the first type it lists is
+## a boss; an endless wave when its number is a multiple of ENDLESS_BOSS_WAVE_EVERY
+## (bosses that turn up in other endless waves don't count).
 func is_boss_wave(wave_number: int) -> bool:
+	if is_endless_wave(wave_number):
+		var every: int = _endless_settings.boss_wave_every
+		return every > 0 and wave_number % every == 0
 	var wave := get_wave_composition(wave_number)
 	return not wave.is_empty() and is_boss_type(wave.keys()[0])
 
-## How many of each Enemy type spawn in the given wave (1 = first wave).
+## The wave being played (the last one spawned; 0 before the first spawns).
+func get_current_wave() -> int:
+	var spawner := get_current_spawner()
+	return spawner.wave_number if spawner != null else 0
+
+## True once the current run has spawned an endless wave (the menus show "Endless Mode").
+func is_in_endless_mode() -> bool:
+	var wave := get_current_wave()
+	return wave > 0 and is_endless_wave(wave)
+
+## True for waves past the preset ones (see ENDLESS_PERCENTAGES).
+func is_endless_wave(wave_number: int) -> bool:
+	return wave_number > _waves.size()
+
+## How many of each Enemy type spawn in the given wave (1 = first wave). Endless waves are
+## rolled once, in order, and remembered, so asking again gives the same answer.
 func get_wave_composition(wave_number: int) -> Dictionary:
-	if WAVES.is_empty():
-		return {}
-	var index := clampi(wave_number - 1, 0, WAVES.size() - 1)
-	var waves_past_end := maxi(wave_number - WAVES.size(), 0)
-	var scale := 1.0 + ENDLESS_GROWTH_PER_WAVE * waves_past_end
+	if not is_endless_wave(wave_number):
+		return _waves[maxi(wave_number - 1, 0)].duplicate()
+	while _endless_waves.size() < wave_number - _waves.size():
+		_endless_waves.append(_roll_endless_wave(_endless_waves.size()))
+	return _endless_waves[wave_number - _waves.size() - 1].duplicate()
+
+## Rolls the endless wave index + 1 waves past the presets (0 = the first endless wave).
+func _roll_endless_wave(index: int) -> Dictionary:
+	var settings: Dictionary = _endless_settings
+	var boss_wave := is_boss_wave(_waves.size() + index + 1)
+	var prefix := "boss_" if boss_wave else ""
+	var min_count: int = settings[prefix + "min_enemies"]
+	var max_count: int = maxi(settings[prefix + "max_enemies"], min_count)
+	# Normal and boss waves each keep their own count, which starts at start_enemies and
+	# then moves up 1, down 1 or stays the same (a third each) from one wave to the next.
+	var count: int = _endless_boss_count if boss_wave else _endless_enemy_count
+	if count < 0:
+		count = settings[prefix + "start_enemies"]
+	else:
+		count += randi_range(-1, 1)
+	count = clampi(count, min_count, max_count)
+	if boss_wave:
+		_endless_boss_count = count
+	else:
+		_endless_enemy_count = count
+	# Every endless wave cleared before this one has added the growth to each percentage.
+	var weights := {}
+	var percentages: Dictionary = settings[prefix + "percentages"]
+	for type: int in percentages:
+		var base: float = percentages[type]
+		if base > 0.0:
+			weights[type] = minf(base + settings.percent_growth_per_wave * index, 100.0)
+	var counts := {}
+	var remaining := count
+	if boss_wave:
+		# At least one boss: the first pick only considers the boss types.
+		var boss_weights := {}
+		for type: int in weights:
+			if is_boss_type(type):
+				boss_weights[type] = weights[type]
+		if boss_weights.is_empty():
+			boss_weights[Enemy.BOSS_PAWN] = 1.0  # The file left out every boss: use one anyway.
+		var boss := _pick_weighted_type(boss_weights, remaining)
+		if boss == -1:
+			boss = Enemy.BOSS_PAWN  # Every listed boss group is bigger than the wave.
+		counts[boss] = 1
+		remaining -= int(BOSS_GROUP_SIZE.get(boss, 1))
+	while remaining > 0:
+		var type := _pick_weighted_type(weights, remaining)
+		if type == -1:
+			break  # Nothing left that fits (only boss groups bigger than what's left).
+		counts[type] = counts.get(type, 0) + 1
+		remaining -= int(BOSS_GROUP_SIZE.get(type, 1))
+	# Bosses first, like the boss waves in WAVES.
 	var composition := {}
-	for type: Enemy in WAVES[index]:
-		composition[type] = ceili(int(WAVES[index][type]) * scale)
+	for boss_first in [true, false]:
+		for type: int in Enemy.values():
+			if counts.has(type) and is_boss_type(type) == boss_first:
+				composition[type] = counts[type]
 	return composition
+
+## A random type from weights (type -> weight) whose group fits in room, or -1 if none does.
+func _pick_weighted_type(weights: Dictionary, room: int) -> int:
+	var total := 0.0
+	for type: int in weights:
+		if int(BOSS_GROUP_SIZE.get(type, 1)) <= room:
+			total += weights[type]
+	if total <= 0.0:
+		return -1
+	var roll := randf() * total
+	var last := -1
+	for type: int in weights:
+		if int(BOSS_GROUP_SIZE.get(type, 1)) > room:
+			continue
+		last = type
+		roll -= weights[type]
+		if roll < 0.0:
+			return type
+	return last
+
+## Forgets the rolled endless waves so a new run rolls its own.
+func _reset_endless() -> void:
+	_endless_waves.clear()
+	_endless_enemy_count = -1
+	_endless_boss_count = -1
+#endregion
+
+#region Wave file
+## Players can make their own waves by editing this file (JSON). It holds:
+##   "highest_wave": the best wave reached in endless mode (updated by the game),
+##   "custom_waves": false = the game rewrites "waves" and "endless" with the built-in
+##       WAVES / ENDLESS_ settings on every launch; set it to true to use your own instead,
+##   "waves": a list of waves like WAVES, using Enemy names, e.g. {"PAWN": 2, "MONK": 1},
+##   "endless": the ENDLESS_ settings: "percentages" (Enemy name -> percent),
+##       "percent_growth_per_wave", "start_enemies", "min_enemies", "max_enemies", and for
+##       boss waves "boss_wave_every", "boss_percentages", "boss_start_enemies",
+##       "boss_min_enemies", "boss_max_enemies".
+## A file that can't be read is left alone (with a warning) and the built-in waves are used.
+const WAVE_FILE_PATH := "user://waves.json"
+
+## Best wave reached in endless mode (0 = never got there). Saved in WAVE_FILE_PATH.
+var highest_wave := 0
+## The preset waves in use: WAVES, or the file's "waves" when "custom_waves" is true.
+var _waves: Array[Dictionary] = []
+## The endless settings in use (same keys as the file's "endless", types as Enemy values).
+var _endless_settings := {}
+var _custom_waves := false
+## Endless waves rolled so far this run, and the enemy count of the last one.
+var _endless_waves: Array[Dictionary] = []
+## Enemy counts of the last normal / boss endless wave (-1 = none rolled yet this run).
+var _endless_enemy_count := -1
+var _endless_boss_count := -1
+## True when the file exists but couldn't be read; it is then never overwritten.
+var _wave_file_broken := false
+
+
+## Raises highest_wave (and saves it) when an endless wave beats it.
+func _record_wave_reached(wave_number: int) -> void:
+	if not is_endless_wave(wave_number) or wave_number <= highest_wave:
+		return
+	highest_wave = wave_number
+	_save_wave_file()
+
+
+func _default_endless_settings() -> Dictionary:
+	return {
+		percentages = ENDLESS_PERCENTAGES.duplicate(),
+		percent_growth_per_wave = ENDLESS_PERCENT_GROWTH_PER_WAVE,
+		start_enemies = ENDLESS_START_ENEMIES,
+		min_enemies = ENDLESS_MIN_ENEMIES,
+		max_enemies = ENDLESS_MAX_ENEMIES,
+		boss_wave_every = ENDLESS_BOSS_WAVE_EVERY,
+		boss_percentages = ENDLESS_BOSS_PERCENTAGES.duplicate(),
+		boss_start_enemies = ENDLESS_BOSS_START_ENEMIES,
+		boss_min_enemies = ENDLESS_BOSS_MIN_ENEMIES,
+		boss_max_enemies = ENDLESS_BOSS_MAX_ENEMIES,
+	}
+
+
+## Loads WAVE_FILE_PATH (built-in waves unless it has "custom_waves": true), then writes it
+## back so it exists and lists the waves in use.
+func _load_wave_file() -> void:
+	_waves.assign(WAVES)
+	_endless_settings = _default_endless_settings()
+	if FileAccess.file_exists(WAVE_FILE_PATH):
+		var text := FileAccess.get_file_as_string(WAVE_FILE_PATH)
+		var data: Variant = JSON.parse_string(text)
+		if not data is Dictionary:
+			_wave_file_broken = true
+			push_warning("GameManager: couldn't read %s (not valid JSON); using the built-in waves and not saving to it." \
+				% ProjectSettings.globalize_path(WAVE_FILE_PATH))
+			return
+		highest_wave = maxi(int(data.get("highest_wave", 0)), 0)
+		_custom_waves = bool(data.get("custom_waves", false))
+		if _custom_waves:
+			_read_custom_waves(data)
+	_save_wave_file()
+
+
+## Reads "waves" and "endless" from the file's data, keeping the built-in value for
+## anything missing or invalid (with a warning).
+func _read_custom_waves(data: Dictionary) -> void:
+	var waves: Variant = data.get("waves")
+	if waves is Array and not (waves as Array).is_empty():
+		var parsed: Array[Dictionary] = []
+		for i in (waves as Array).size():
+			var wave: Variant = waves[i]
+			if wave is Dictionary:
+				parsed.append(_read_enemy_counts(wave, "waves[%d]" % i))
+			else:
+				push_warning("GameManager: %s: waves[%d] isn't an object; skipped." % [WAVE_FILE_PATH, i])
+		if not parsed.is_empty():
+			_waves = parsed
+	else:
+		push_warning("GameManager: %s: \"waves\" is missing or empty; using the built-in waves." % WAVE_FILE_PATH)
+	var endless: Variant = data.get("endless")
+	if not endless is Dictionary:
+		return
+	for key: String in ["percent_growth_per_wave", "start_enemies", "min_enemies", "max_enemies",
+			"boss_wave_every", "boss_start_enemies", "boss_min_enemies", "boss_max_enemies"]:
+		if (endless as Dictionary).has(key) and (endless[key] is float or endless[key] is int):
+			var value: float = endless[key]
+			_endless_settings[key] = value if key == "percent_growth_per_wave" else int(value)
+	for key: String in ["percentages", "boss_percentages"]:
+		if endless.get(key) is Dictionary:
+			_endless_settings[key] = _read_enemy_counts(endless[key], "endless." + key, true)
+
+
+## Converts {"PAWN": 2, ...} to {Enemy.PAWN: 2, ...}, skipping unknown names and bad values.
+func _read_enemy_counts(source: Dictionary, where: String, as_float := false) -> Dictionary:
+	var result := {}
+	for key: Variant in source:
+		var name := str(key).to_upper()
+		var value: Variant = source[key]
+		if not Enemy.has(name):
+			push_warning("GameManager: %s: %s has unknown enemy \"%s\" (use one of %s); skipped." \
+				% [WAVE_FILE_PATH, where, key, ", ".join(Enemy.keys())])
+		elif not (value is float or value is int) or float(value) < 0.0:
+			push_warning("GameManager: %s: %s.%s should be a number of at least 0; skipped." % [WAVE_FILE_PATH, where, key])
+		else:
+			result[Enemy[name]] = float(value) if as_float else int(value)
+	return result
+
+
+## {Enemy.PAWN: 2} -> {"PAWN": 2}, for the file.
+func _enemy_counts_to_names(counts: Dictionary) -> Dictionary:
+	var result := {}
+	for type: int in counts:
+		result[Enemy.keys()[type]] = counts[type]
+	return result
+
+
+func _save_wave_file() -> void:
+	if _wave_file_broken:
+		return
+	var waves: Array = []
+	for wave in _waves:
+		waves.append(_enemy_counts_to_names(wave))
+	var endless := _endless_settings.duplicate()
+	endless.percentages = _enemy_counts_to_names(_endless_settings.percentages)
+	endless.boss_percentages = _enemy_counts_to_names(_endless_settings.boss_percentages)
+	var data := {
+		highest_wave = highest_wave,
+		custom_waves = _custom_waves,
+		waves = waves,
+		endless = endless,
+	}
+	var file := FileAccess.open(WAVE_FILE_PATH, FileAccess.WRITE)
+	if file == null:
+		push_warning("GameManager: couldn't save %s (error %d)." % [WAVE_FILE_PATH, FileAccess.get_open_error()])
+		return
+	file.store_string(JSON.stringify(data, "\t", false))
 #endregion
 
 #region Music
@@ -225,6 +512,7 @@ const MAIN_MENU_SCENE_PATH := "res://scenes/MainMenu.tscn"
 
 
 func _ready() -> void:
+	_load_wave_file()
 	# Autoloads are ready before the main scene, so wait a frame for it to load.
 	await get_tree().process_frame
 	# Only start waves if the game was launched straight into a level (e.g. running
@@ -255,6 +543,7 @@ func quit_game() -> void:
 ## Hooks up the current scene's spawner and spawns the first wave.
 ## Each cleared wave then offers upgrades; choosing one spawns the next wave.
 func start_waves() -> void:
+	_reset_endless()
 	_spawner = get_current_spawner()
 	if _spawner == null:
 		push_warning("GameManager: no EnemySpawner in the current scene.")
@@ -293,7 +582,10 @@ func spawn_wave() -> Array[BaseEnemy]:
 	if spawner == null:
 		push_warning("GameManager: no EnemySpawner in the current scene.")
 		return []
-	return spawner.spawn_wave(get_wave_composition(spawner.wave_number + 1))
+	var wave_number := spawner.wave_number + 1
+	_record_wave_reached(wave_number)
+	GSharedBus.wave_started.emit(wave_number)
+	return spawner.spawn_wave(get_wave_composition(wave_number))
 
 
 func get_player() -> Player:
@@ -333,7 +625,35 @@ func choose_upgrade(upgrade: Upgrade) -> void:
 func _on_wave_cleared(wave_number: int) -> void:
 	# Deferred: enemies also leave the tree when the scene is being freed, so check
 	# afterwards that the spawner is still around before pausing the game.
-	_offer_upgrades.call_deferred(wave_number)
+	if wave_number == _waves.size():
+		_offer_endless_mode.call_deferred(wave_number)
+	else:
+		_offer_upgrades.call_deferred(wave_number)
+
+
+## After the last preset wave: pauses and asks (EndlessIntroMenu) whether to go on into
+## endless mode. continue_into_endless() then offers the usual upgrades.
+func _offer_endless_mode(wave_number: int) -> void:
+	if not is_instance_valid(_spawner) or not _spawner.is_inside_tree():
+		return
+	var player := get_player()
+	if player == null or player.current_state == Player.STATE.DEAD:
+		return
+	get_tree().paused = true
+	GSharedBus.endless_mode_offered.emit(wave_number)
+
+
+## The player chose to play on into endless mode: on to the upgrade pick for the wave cleared.
+func continue_into_endless() -> void:
+	_offer_upgrades(get_current_wave())
+
+
+## Leaves the run for the main menu.
+func go_to_main_menu() -> void:
+	get_tree().paused = false
+	_spawner = null
+	_countdown_id += 1
+	get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)
 
 
 func _offer_upgrades(wave_number: int) -> void:

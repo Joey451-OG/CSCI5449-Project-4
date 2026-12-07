@@ -17,3 +17,8 @@ signal upgrade_choices_offered(wave_number: int, choices: Array[Upgrade])
 ## Emitted once per second of the countdown before each wave (number = 3, 2, 1).
 ## seconds is how long this number stays up; the HUD fades it out over that time.
 signal wave_countdown_tick(number: int, seconds: float)
+## Emitted (with the game paused) when the last preset wave is cleared, before endless
+## mode. The game waits for GGameManager.continue_into_endless() or go_to_main_menu().
+signal endless_mode_offered(wave_number: int)
+## Emitted as each wave spawns (1 = first wave), after GGameManager.highest_wave is updated.
+signal wave_started(wave_number: int)

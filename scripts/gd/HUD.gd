@@ -6,12 +6,15 @@ extends CanvasLayer
 @onready var countdown_label: Label = %CountdownLabel
 ## Top-left row of the player's upgrades (icon + stack count), rebuilt on each upgrade.
 @onready var upgrade_icons: HBoxContainer = %UpgradeIcons
+## Bottom-right "Highest Wave" counter, shown once the run reaches endless mode.
+@onready var highest_wave_label: Label = %HighestWaveLabel
 
 ## Width and height of each upgrade icon, in pixels.
 const UPGRADE_ICON_SIZE := 56.0
 ## Background of the placeholder shown for an upgrade that has no icon.
 const MISSING_ICON_COLOR := Color(0.25, 0.2, 0.2, 0.85)
-## Health bar transparency while the player or an enemy is behind it (0.3 = 30% transparent).
+## Health bar (and highest wave counter) transparency while the player or an enemy is
+## behind it (0.3 = 30% transparent).
 const HEALTH_BAR_COVERED_TRANSPARENCY := 0.7
 ## Seconds to fade the health bar between opaque and covered.
 const HEALTH_BAR_FADE_SECONDS := 0.15
@@ -32,13 +35,17 @@ func _ready() -> void:
 	GSharedBus.wave_countdown_tick.connect(_on_wave_countdown_tick)
 	GSharedBus.upgrade_acquired.connect(_on_upgrade_acquired)
 	GSharedBus.upgrade_removed.connect(_on_upgrade_acquired)
+	GSharedBus.wave_started.connect(_on_wave_started)
 	countdown_label.visible = false
+	highest_wave_label.visible = false
 	# Deferred so the player (and any upgrades set on it in the editor) is ready first.
 	_refresh_upgrade_icons.call_deferred()
 
 
 func _process(delta: float) -> void:
-	_update_health_bar_transparency(delta)
+	_fade_when_covered(health_bar, delta)
+	if highest_wave_label.visible:
+		_fade_when_covered(highest_wave_label, delta)
 	_update_upgrade_timers()
 
 
@@ -77,22 +84,31 @@ func _on_player_health_changed(health: float, max_health: float, invulnerable: b
 		health_label.text = "%d / %d" % [ceili(health), ceili(max_health)]
 
 
-## Fades the health bar to HEALTH_BAR_COVERED_TRANSPARENCY while the player or any enemy
-## is drawn behind it, and back to opaque once nothing is.
-func _update_health_bar_transparency(delta: float) -> void:
-	var target := 1.0 - HEALTH_BAR_COVERED_TRANSPARENCY if _is_health_bar_covered() else 1.0
+## Once endless mode starts, shows the best endless wave ever reached (it goes up live
+## when this run beats it).
+func _on_wave_started(wave_number: int) -> void:
+	if not GGameManager.is_endless_wave(wave_number):
+		return
+	highest_wave_label.text = "Highest Wave: %d" % GGameManager.highest_wave
+	highest_wave_label.visible = true
+
+
+## Fades the control (the health bar or highest wave counter) to
+## HEALTH_BAR_COVERED_TRANSPARENCY while the player or any enemy is drawn behind it,
+## and back to opaque once nothing is.
+func _fade_when_covered(control: Control, delta: float) -> void:
+	var target := 1.0 - HEALTH_BAR_COVERED_TRANSPARENCY if _is_covered(control.get_global_rect()) else 1.0
 	var step := delta * HEALTH_BAR_COVERED_TRANSPARENCY / maxf(HEALTH_BAR_FADE_SECONDS, 0.001)
-	health_bar.modulate.a = move_toward(health_bar.modulate.a, target, step)
+	control.modulate.a = move_toward(control.modulate.a, target, step)
 
 
-func _is_health_bar_covered() -> bool:
-	var bar_rect := health_bar.get_global_rect()
+func _is_covered(rect: Rect2) -> bool:
 	var player := GGameManager.get_player()
-	if player != null and _sprite_screen_rect(player.player_sprite).intersects(bar_rect):
+	if player != null and _sprite_screen_rect(player.player_sprite).intersects(rect):
 		return true
 	for node: Node in get_tree().get_nodes_in_group("enemy"):
 		var enemy := node as BaseEnemy
-		if enemy != null and _sprite_screen_rect(enemy.sprite).intersects(bar_rect):
+		if enemy != null and _sprite_screen_rect(enemy.sprite).intersects(rect):
 			return true
 	return false
 
