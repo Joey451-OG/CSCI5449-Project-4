@@ -5,6 +5,9 @@ extends Node2D
 ## Multipliers set by the spawner from the player's upgrades, passed on to the Explosion.
 var radius_scale := 1.0
 var damage_scale := 1.0
+## Shared by every rocket of one shot, so an enemy caught in several of their blasts
+## only takes damage once (see Explosion.hit_group).
+var hit_group: Dictionary = {}
 ## Where the rocket will land (global).
 var target := Vector2.ZERO
 
@@ -39,7 +42,7 @@ func launch(start: Vector2, end: Vector2, duration: float, arc_height: float) ->
 
 ## Spawns an Explosion (which deals the damage) at world_position, then frees the rocket.
 func explode(world_position: Vector2) -> void:
-	Explosion.spawn(get_parent(), world_position, radius_scale, damage_scale)
+	Explosion.spawn(get_parent(), world_position, radius_scale, damage_scale, hit_group)
 	queue_free()
 
 

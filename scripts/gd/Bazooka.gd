@@ -45,9 +45,12 @@ func _process(_delta: float) -> void:
 func _fire(aim_target: Vector2) -> void:
 	var count := maxi(parent.rockets_per_shot, 1)
 	var offset := aim_target - parent.global_position
+	# One shared dictionary per shot: an enemy hit by several of its explosions is damaged once.
+	var hit_group := {}
 	for i in count:
 		var angle := deg_to_rad((i - (count - 1) / 2.0) * parent.rocket_spread_degrees)
 		var rocket := _spawn_rocket()
+		rocket.hit_group = hit_group
 		# Bigger rockets fly slower (smaller things move quickly, larger things slowly).
 		var duration := rocket_duration / SizeSpeed.speed_scale(parent.rocket_size_multiplier)
 		rocket.launch(global_position, parent.global_position + offset.rotated(angle), duration, rocket_arc_height)

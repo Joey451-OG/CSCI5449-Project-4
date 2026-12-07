@@ -12,14 +12,20 @@ const SCENE_PATH := "res://scenes/Explosion.tscn"
 
 ## Multiplier applied to DAMAGE (set by spawn()).
 var damage_scale := 1.0
+## Enemies already damaged by another explosion of the same shot (shared between them, keyed
+## by the enemy). Enemies in it are skipped, and enemies this explosion hits are added.
+var hit_group: Dictionary = {}
 
 
 ## Spawns an explosion at world_position under parent_node, scaled by radius_scale
 ## (on top of the scale set in Explosion.tscn), and deals its damage immediately.
-static func spawn(parent_node: Node, world_position: Vector2, radius_scale := 1.0, damage_mult := 1.0) -> Explosion:
+## Explosions given the same hit_group damage each enemy only once between them
+## (e.g. the rockets of one Buckshot Bazooka shot).
+static func spawn(parent_node: Node, world_position: Vector2, radius_scale := 1.0, damage_mult := 1.0, hit_group := {}) -> Explosion:
 	var explosion: Explosion = (load(SCENE_PATH) as PackedScene).instantiate()
 	explosion.scale *= radius_scale
 	explosion.damage_scale = damage_mult
+	explosion.hit_group = hit_group
 	parent_node.add_child(explosion)
 	explosion.global_position = world_position
 	explosion.detonate()
@@ -51,13 +57,16 @@ func get_radius() -> float:
 	return _base_radius() * maxf(absf(s.x), absf(s.y))
 
 
-## Damages every enemy within get_radius() of this explosion.
+## Damages every enemy within get_radius() of this explosion that isn't in hit_group yet.
 func detonate() -> void:
 	var radius := get_radius()
 	var damage := DAMAGE * damage_scale
 	GGameManager.play_sfx(GGameManager.Sfx.EXPLOSION)
 	for enemy: Node in get_tree().get_nodes_in_group("enemy"):
+		if hit_group.has(enemy):
+			continue
 		if enemy is BaseEnemy and global_position.distance_to((enemy as BaseEnemy).global_position) <= radius:
+			hit_group[enemy] = true
 			(enemy as BaseEnemy).take_damage(damage)
 
 
