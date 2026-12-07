@@ -12,6 +12,8 @@ extends CanvasLayer
 
 func _ready() -> void:
 	hide()
+	# The pause menu may open over this screen (see PauseMenu.COVERABLE_GROUP).
+	add_to_group(PauseMenu.COVERABLE_GROUP)
 	GSharedBus.upgrade_choices_offered.connect(_on_upgrade_choices_offered)
 
 

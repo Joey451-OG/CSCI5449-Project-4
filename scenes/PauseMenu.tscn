@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b61ymc1cqq0bb" path="res://scripts/gd/PauseMenu.gd" id="1_pause"]
 [ext_resource type="FontFile" uid="uid://b5kohhqq05f5y" path="res://fonts/P052-Roman.otf" id="2_g4jo0"]
+[ext_resource type="PackedScene" path="res://scenes/SettingsMenu.tscn" id="3_settings"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_komsw"]
 font = ExtResource("2_g4jo0")
@@ -68,10 +69,20 @@ size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 28
 text = "Restart"
 
-[node name="QuitButton" type="Button" parent="Center/VBox" unique_id=1127325272]
+[node name="SettingsButton" type="Button" parent="Center/VBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 56)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 28
-text = "Bail Out"
+text = "Bindings"
+
+[node name="MainMenuButton" type="Button" parent="Center/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 28
+text = "Main Menu"
+
+[node name="SettingsMenu" parent="." instance=ExtResource("3_settings")]
