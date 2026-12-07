@@ -7,7 +7,7 @@
 script = ExtResource("1_yvf4l")
 id = &"bulking_bomb"
 display_name = "Bulking Bomb"
-description = "Bulk-up Billy's bombs."
+description = "Bulk-up Billy's bombs ... and the baddies damage!"
 icon = ExtResource("1_k6g0v")
 max_stacks = 4
 affects_enemies = true

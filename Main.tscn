@@ -4,10 +4,10 @@
 [ext_resource type="Script" uid="uid://daynb76lbtesl" path="res://scripts/gd/EnemySpawner.gd" id="2_uu6xs"]
 [ext_resource type="TileSet" uid="uid://32ekgym1ga22" path="res://resources/base_env.tres" id="6_3dxm6"]
 [ext_resource type="PackedScene" uid="uid://co046lx3qt487" path="res://scenes/HUD.tscn" id="6_hud"]
-[ext_resource type="PackedScene" path="res://scenes/UpgradeMenu.tscn" id="7_upgrades"]
-[ext_resource type="PackedScene" path="res://scenes/GameOverMenu.tscn" id="8_gameover"]
-[ext_resource type="PackedScene" path="res://scenes/PauseMenu.tscn" id="9_pause"]
-[ext_resource type="PackedScene" path="res://scenes/EndlessIntroMenu.tscn" id="10_endless"]
+[ext_resource type="PackedScene" uid="uid://pjj0oeav16y5" path="res://scenes/UpgradeMenu.tscn" id="7_upgrades"]
+[ext_resource type="PackedScene" uid="uid://brvcyfbd6lyyg" path="res://scenes/GameOverMenu.tscn" id="8_gameover"]
+[ext_resource type="PackedScene" uid="uid://dcrs6v4e88fvg" path="res://scenes/PauseMenu.tscn" id="9_pause"]
+[ext_resource type="PackedScene" uid="uid://dxb66v33qe5ki" path="res://scenes/EndlessIntroMenu.tscn" id="10_endless"]
 
 [node name="Node2D" type="Node2D" unique_id=1823363954]
 
@@ -34,7 +34,7 @@ visible = false
 [node name="PauseMenu" parent="." unique_id=1468203957 instance=ExtResource("9_pause")]
 visible = false
 
-[node name="EndlessIntroMenu" parent="." instance=ExtResource("10_endless")]
+[node name="EndlessIntroMenu" parent="." unique_id=877034862 instance=ExtResource("10_endless")]
 visible = false
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1580820377]

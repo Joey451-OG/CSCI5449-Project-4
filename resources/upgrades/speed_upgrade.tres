@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SpeedUpgrade" format=3 uid="uid://4onx2myw8l3q"]
+
+[ext_resource type="Texture2D" uid="uid://b3b5x02mrxrex" path="res://sprites/Game-Icon-Pack-v1.4-PNG/no-padding/256px/white/4-nature/wind.png" id="1_qpksk"]
+[ext_resource type="Script" uid="uid://v38v1f0los8f" path="res://scripts/gd/upgrades/SpeedUpgrade.gd" id="2_lwxrf"]
+
+[resource]
+script = ExtResource("2_lwxrf")
+id = &"speed_upgrade"
+description = "Billy's barrels briskly."
+icon = ExtResource("1_qpksk")
+max_stacks = 3
+metadata/_custom_type_script = "uid://dvromsuw1752w"

@@ -9,5 +9,5 @@ id = &"bulking_bonanza"
 display_name = "Bulking Bonanza"
 description = "Billy bulks up big... but so do the baddies."
 icon = ExtResource("1_nx5ly")
-max_stacks = 0
+max_stacks = 5
 affects_enemies = true
