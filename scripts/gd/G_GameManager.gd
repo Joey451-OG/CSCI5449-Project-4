@@ -7,7 +7,8 @@ var ALL_UPGRADES: Array[Upgrade] = [
 	preload("res://resources/upgrades/blast_bolt.tres"),
 	preload("res://resources/upgrades/bigger_bolt.tres"),
 	preload("res://resources/upgrades/bulking_bonanza.tres"),
-	preload("res://resources/upgrades/bulking_bomb.tres")
+	preload("res://resources/upgrades/bulking_bomb.tres"),
+	preload("res://resources/upgrades/speed_upgrade.tres")
 ]
 ## Always offered below the regular choices; picking it is that screen's one pick.
 ## Not in ALL_UPGRADES, so it never takes one of the UPGRADE_CHOICES slots.

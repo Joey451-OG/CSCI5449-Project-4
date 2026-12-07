@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("2_lwxrf")
 id = &"speed_upgrade"
+display_name = "Speed"
 description = "Billy's barrels briskly."
 icon = ExtResource("1_qpksk")
 max_stacks = 3
