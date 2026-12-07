@@ -3,7 +3,7 @@ extends Node
 ## without holding references to each other.
 
 ## Emitted whenever the player's health changes, including once when the player spawns.
-## health is always the real value; invulnerable is true while dashing or hurt (i-frames).
+## health is always the real value; invulnerable is true while bolting or hurt (i-frames).
 signal player_health_changed(health: float, max_health: float, invulnerable: bool)
 ## Emitted once when the player's health reaches zero.
 signal player_died

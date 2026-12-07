@@ -1,0 +1,198 @@
+[gd_scene format=3 uid="uid://bedfw5fw8fo63"]
+
+[ext_resource type="Script" uid="uid://dsivg41potdl2" path="res://scripts/gd/SettingsMenu.gd" id="1_settings"]
+[ext_resource type="FontFile" uid="uid://b5kohhqq05f5y" path="res://fonts/P052-Roman.otf" id="2_1yw23"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dd8lr"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.5137255, 0.6039216, 0.36862746, 1)
+border_blend = true
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+corner_detail = 10
+
+[sub_resource type="LabelSettings" id="LabelSettings_t7ar5"]
+font = ExtResource("2_1yw23")
+font_size = 64
+shadow_size = 5
+shadow_color = Color(0, 0, 0, 0.4745098)
+
+[sub_resource type="LabelSettings" id="LabelSettings_ldnee"]
+font = ExtResource("2_1yw23")
+font_size = 24
+shadow_size = 5
+shadow_color = Color(0, 0, 0, 0.4745098)
+
+[node name="SettingsMenu" type="CanvasLayer" unique_id=1534843945]
+process_mode = 3
+layer = 20
+script = ExtResource("1_settings")
+
+[node name="Dim" type="ColorRect" parent="." unique_id=846300558]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0)
+
+[node name="Center" type="CenterContainer" parent="." unique_id=430032656]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center" unique_id=160261870]
+custom_minimum_size = Vector2(620, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dd8lr")
+
+[node name="Margin" type="MarginContainer" parent="Center/Panel" unique_id=52117920]
+layout_mode = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel/Margin" unique_id=2035157469]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/VBox" unique_id=473433980]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 52
+text = "Bindings"
+label_settings = SubResource("LabelSettings_t7ar5")
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Center/Panel/Margin/VBox" unique_id=298827332]
+unique_name_in_owner = true
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Scroll" unique_id=403829711]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="ControlsHeader" type="Label" parent="Center/Panel/Margin/VBox/Scroll/Content" unique_id=1233855893]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Controls (double tap for bolt)"
+label_settings = SubResource("LabelSettings_ldnee")
+
+[node name="BindingsGrid" type="GridContainer" parent="Center/Panel/Margin/VBox/Scroll/Content" unique_id=695172217]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 40
+theme_override_constants/v_separation = 4
+columns = 2
+
+[node name="Separator" type="HSeparator" parent="Center/Panel/Margin/VBox/Scroll/Content" unique_id=1307781209]
+layout_mode = 2
+
+[node name="SettingsHeader" type="Label" parent="Center/Panel/Margin/VBox/Scroll/Content" unique_id=417045138]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Settings"
+label_settings = SubResource("LabelSettings_ldnee")
+
+[node name="SettingsGrid" type="GridContainer" parent="Center/Panel/Margin/VBox/Scroll/Content" unique_id=1173755042]
+layout_mode = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 12
+columns = 3
+
+[node name="ResolutionLabel" type="Label" parent="Center/Panel/Margin/VBox/Scroll/Content/SettingsGrid" unique_id=815579325]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Resolution"
+label_settings = SubResource("LabelSettings_ldnee")
+
+[node name="ResolutionOption" type="OptionButton" parent="Center/Panel/Margin/VBox/Scroll/Content/SettingsGrid" unique_id=719625098]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+
+[node name="ResolutionSpacer" type="Control" parent="Center/Panel/Margin/VBox/Scroll/Content/SettingsGrid" unique_id=323280979]
+layout_mode = 2
+
+[node name="FullscreenLabel" type="Label" parent="Center/Panel/Margin/VBox/Scroll/Content/SettingsGrid" unique_id=1153181921]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Fullscreen"
+label_settings = SubResource("LabelSettings_ldnee")
+
+[node name="FullscreenCheck" type="CheckButton" parent="Center/Panel/Margin/VBox/Scroll/Content/SettingsGrid" unique_id=446432909]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="FullscreenSpacer" type="Control" parent="Center/Panel/Margin/VBox/Scroll/Content/SettingsGrid" unique_id=1466607084]
+layout_mode = 2
+
+[node name="MusicLabel" type="Label" parent="Center/Panel/Margin/VBox/Scroll/Content/SettingsGrid" unique_id=432981054]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Music"
+label_settings = SubResource("LabelSettings_ldnee")
+
+[node name="MusicSlider" type="HSlider" parent="Center/Panel/Margin/VBox/Scroll/Content/SettingsGrid" unique_id=1065602239]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 100.0
+
+[node name="MusicValue" type="Label" parent="Center/Panel/Margin/VBox/Scroll/Content/SettingsGrid" unique_id=728748749]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "100%"
+label_settings = SubResource("LabelSettings_ldnee")
+horizontal_alignment = 2
+
+[node name="SfxLabel" type="Label" parent="Center/Panel/Margin/VBox/Scroll/Content/SettingsGrid" unique_id=1022884050]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Sound Effects"
+label_settings = SubResource("LabelSettings_ldnee")
+
+[node name="SfxSlider" type="HSlider" parent="Center/Panel/Margin/VBox/Scroll/Content/SettingsGrid" unique_id=1850574059]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 100.0
+
+[node name="SfxValue" type="Label" parent="Center/Panel/Margin/VBox/Scroll/Content/SettingsGrid" unique_id=1857437294]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "100%"
+label_settings = SubResource("LabelSettings_ldnee")
+horizontal_alignment = 2
+
+[node name="BackButton" type="Button" parent="Center/Panel/Margin/VBox" unique_id=1832813097]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 28
+text = "Back"

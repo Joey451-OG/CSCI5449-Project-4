@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Pause menu. The Pause action (Esc / P) pauses the game and offers Resume, Restart or Quit;
+## Pause menu. The Pause action (Esc / P) pauses the game and offers Resume, Restart or Bail Out (quit);
 ## pressing Pause again resumes. It won't open over the upgrade menu or Game Over screen
 ## (anything else that already paused the game), or after the player has died.
 ## Runs while the game is paused (process_mode = Always).
@@ -56,7 +56,4 @@ func _on_restart_pressed() -> void:
 func _on_quit_pressed() -> void:
 	# Let the quit sound finish before closing the game.
 	quit_button.disabled = true
-	var sfx := GGameManager.play_sfx(GGameManager.Sfx.UI_QUIT)
-	if sfx != null:
-		await sfx.finished
-	get_tree().quit()
+	GGameManager.quit_game()

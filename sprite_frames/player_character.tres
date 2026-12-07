@@ -231,7 +231,7 @@ animations = [{
 "texture": SubResource("AtlasTexture_33o6k")
 }],
 "loop": 0,
-"name": &"dash",
+"name": &"bolt",
 "speed": 22.0
 }, {
 "frames": [{

@@ -1,0 +1,93 @@
+[gd_scene format=3 uid="uid://dmxrbno8hxrjo"]
+
+[ext_resource type="Script" uid="uid://kwhw8bqq6wii" path="res://scripts/gd/MainMenu.gd" id="1_main_menu"]
+[ext_resource type="LabelSettings" uid="uid://chgpecldvio2x" path="res://Text.tres" id="2_2wh52"]
+[ext_resource type="Texture2D" uid="uid://bdfqwiu3hihep" path="res://bgk.png" id="2_ow34m"]
+[ext_resource type="PackedScene" uid="uid://bedfw5fw8fo63" path="res://scenes/SettingsMenu.tscn" id="2_settings"]
+
+[node name="MainMenu" type="Control" unique_id=986967268]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main_menu")
+
+[node name="Bgk1" type="TextureRect" parent="." unique_id=1241117638]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 311.0
+offset_right = 311.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_ow34m")
+flip_h = true
+
+[node name="Bgk2" type="TextureRect" parent="." unique_id=315810275]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -781.0
+offset_right = -781.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_ow34m")
+flip_h = true
+
+[node name="Center" type="CenterContainer" parent="." unique_id=310536730]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center" unique_id=688150896]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Center/VBox" unique_id=1868801881]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.45, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 64
+text = "Billy Buford's
+Beautiful Big Bombs"
+label_settings = ExtResource("2_2wh52")
+horizontal_alignment = 1
+
+[node name="TitleGap" type="Control" parent="Center/VBox" unique_id=41296259]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+
+[node name="BeginButton" type="Button" parent="Center/VBox" unique_id=2138849770]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 30
+text = "Begin"
+
+[node name="BindingsButton" type="Button" parent="Center/VBox" unique_id=1354117878]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 30
+text = "Bindings"
+
+[node name="BailOutButton" type="Button" parent="Center/VBox" unique_id=204250419]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 30
+text = "Bail Out"
+
+[node name="SettingsMenu" parent="." unique_id=1689483166 instance=ExtResource("2_settings")]
+visible = false

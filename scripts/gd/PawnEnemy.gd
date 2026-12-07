@@ -45,7 +45,7 @@ func _get_weapon_hitbox(anim: StringName, frame: int) -> Vector3:
 		return AXE_HITBOX
 	return Vector3.ZERO
 
-## A Boss Pawn hit that lands (not into i-frames or a dash) makes the player bleed.
+## A Boss Pawn hit that lands (not into i-frames or a bolt) makes the player bleed.
 func _on_weapon_hit(player: Player) -> void:
 	var lands := not player.is_invulnerable()
 	player.take_damage(ATTACK_DAMAGE)

@@ -172,7 +172,7 @@ enum Sfx {
 	ARCHER_FIRE,
 	COUNTDOWN_TICK,
 	COUNTDOWN_GO,
-	PLAYER_DASH,
+	PLAYER_BOLT,
 	PLAYER_SHOOT,
 	EXPLOSION,
 }
@@ -193,7 +193,7 @@ const SFX_PATHS := {
 	Sfx.COUNTDOWN_TICK: SFX_DIR + "Cancel 1.wav",
 	## The countdown reaching zero, as the wave spawns.
 	Sfx.COUNTDOWN_GO: SFX_DIR + "Confirm 1.wav",
-	Sfx.PLAYER_DASH: SFX_DIR + "Suck 1V2.wav",
+	Sfx.PLAYER_BOLT: SFX_DIR + "Suck 1V2.wav",
 	Sfx.PLAYER_SHOOT: SFX_DIR + "Balloon Pop 1.wav",
 	Sfx.EXPLOSION: SFX_DIR + "Block Break 1.wav",
 }
@@ -219,10 +219,37 @@ var _spawner: EnemySpawner = null
 var _countdown_id := 0
 
 
+## The gameplay scene "Begin" on the main menu loads.
+const GAME_SCENE_PATH := "res://Main.tscn"
+const MAIN_MENU_SCENE_PATH := "res://scenes/MainMenu.tscn"
+
+
 func _ready() -> void:
 	# Autoloads are ready before the main scene, so wait a frame for it to load.
 	await get_tree().process_frame
+	# Only start waves if the game was launched straight into a level (e.g. running
+	# Main.tscn from the editor); the main menu starts them with start_game().
+	if get_current_spawner() != null:
+		start_waves()
+
+
+## Loads the gameplay scene and starts the waves (the main menu's Begin button).
+func start_game() -> void:
+	get_tree().paused = false
+	_spawner = null
+	_countdown_id += 1
+	get_tree().change_scene_to_file(GAME_SCENE_PATH)
+	await get_tree().scene_changed
 	start_waves()
+
+
+## Plays the quit sound, waits for it to finish, then closes the game. Disable the
+## button that called this first so it can't be pressed twice.
+func quit_game() -> void:
+	var sfx := play_sfx(Sfx.UI_QUIT)
+	if sfx != null:
+		await sfx.finished
+	get_tree().quit()
 
 
 ## Hooks up the current scene's spawner and spawns the first wave.

@@ -20,12 +20,12 @@ func _process(_delta: float) -> void:
 			anim = &"default"
 		parent.STATE.MOVING:
 			anim = &"walk"
-		parent.STATE.DASHING:
-			anim = &"dash"
+		parent.STATE.BOLTING:
+			anim = &"bolt"
 		parent.STATE.DEAD:
 			anim = &"death"
 
-	# Hurt, then shooting, override idle/walk; a dash or death cancels shooting.
+	# Hurt, then shooting, override idle/walk; a bolt or death cancels shooting.
 	if parent.current_state == parent.STATE.IDLE or parent.current_state == parent.STATE.MOVING:
 		if parent.is_hurt():
 			anim = &"hurt"

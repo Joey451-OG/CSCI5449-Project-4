@@ -3,19 +3,19 @@ extends CharacterBody2D
 
 ## Emitted when the player presses Fire.
 signal fired
-## Emitted when a dash starts, with the position it started from.
-signal dashed(from: Vector2)
-## Emitted when the dash animation finishes, with the position the dash started from.
-signal dash_finished(from: Vector2)
+## Emitted when a bolt starts, with the position it started from.
+signal bolted(from: Vector2)
+## Emitted when the bolt animation finishes, with the position the bolt started from.
+signal bolt_finished(from: Vector2)
 ## Emitted when the player takes damage and starts the "hurt" animation / invulnerability.
 signal hurt
 
-@export var DASH_INPUTS_NEEDED := 2
-@export var DASH_SPEED := 1000
+@export var BOLT_INPUTS_NEEDED := 2
+@export var BOLT_SPEED := 1000
 @export var SPEED = 300.0
 @export var MAX_HEALTH := 100.0
-## Groups the player can pass through during the dash's blank frames
-## (DASH_MOVE_START_FRAME..DASH_MOVE_END_FRAME). Anything not in one of these groups stays solid.
+## Groups the player can pass through during the bolt's blank frames
+## (BOLT_MOVE_START_FRAME..BOLT_MOVE_END_FRAME). Anything not in one of these groups stays solid.
 @export var PHASE_THROUGH_GROUPS: Array[StringName] = [&"enemy"]
 ## Upgrades the player owns. Any set here in the editor are applied on spawn (handy for testing).
 @export var upgrades: Array[Upgrade] = []
@@ -33,9 +33,9 @@ var rockets_per_shot := 1
 var rocket_spread_degrees := 0.0
 var rocket_size_multiplier := 1.0
 var rocket_damage_multiplier := 1.0
-var dash_leaves_explosion := false
+var bolt_leaves_explosion := false
 ## Health lost per second (Bleed, from the Boss Pawn). Dealt once every BLEED_TICK_SECONDS
-## with the hurt sound (no hurt animation). Dashing blocks the damage, but the Bleed timer and
+## with the hurt sound (no hurt animation). Bolting blocks the damage, but the Bleed timer and
 ## tick timer keep running. While it's above 0,
 ## getting hurt gives no i-frames (see has_hurt_iframes()).
 var bleed_damage_per_second := 0.0
@@ -52,7 +52,7 @@ var _base_sprite_scale := Vector2.ONE
 var _size_tween: Tween
 
 @onready var player_sprite: AnimatedSprite2D = $PlayerSprite
-## Little "∞" above the player, shown while invulnerable (dashing or hurt).
+## Little "∞" above the player, shown while invulnerable (bolting or hurt).
 @onready var invulnerable_icon: CanvasItem = $InvulnerableIcon
 ## Billy's hitbox; melee enemies measure their weapon against it (distance_to_hitbox()).
 @onready var hitbox: CollisionShape2D = $CollisionShape2D
@@ -60,17 +60,17 @@ var _size_tween: Tween
 var health: float
 
 const JUMP_VELOCITY = -400.0
-const DASH_ANIMATION_LENGTH_IN_SECONDS = 0.5
-const DASH_FRAME_COUNT = 11
-const DASH_MOVE_START_FRAME = 4  # zero-indexed, first "empty" frame
-const DASH_MOVE_END_FRAME = 6    # zero-indexed, last "empty" frame (inclusive)
+const BOLT_ANIMATION_LENGTH_IN_SECONDS = 0.5
+const BOLT_FRAME_COUNT = 11
+const BOLT_MOVE_START_FRAME = 4  # zero-indexed, first "empty" frame
+const BOLT_MOVE_END_FRAME = 6    # zero-indexed, last "empty" frame (inclusive)
 ## Seconds between bleed damage ticks.
 const BLEED_TICK_SECONDS := 0.5
 
 enum STATE {
 	IDLE,
 	MOVING,
-	DASHING,
+	BOLTING,
 	FIRING,
 	DEAD
 }
@@ -78,16 +78,16 @@ enum STATE {
 var current_state : STATE = STATE.IDLE
 var bazooka_state : STATE = STATE.IDLE
 var isLookingRight : bool = true
-var _seen_dash_inputs := 0
+var _seen_bolt_inputs := 0
 var _fire_cooldown_left := 0.0
-var _dash_dir := Vector2.ZERO
-var _dash_time_left := 0.0
-var _dash_start := Vector2.ZERO
+var _bolt_dir := Vector2.ZERO
+var _bolt_time_left := 0.0
+var _bolt_start := Vector2.ZERO
 ## Seconds left in the "hurt" animation; the player is invulnerable while this is above 0.
 var _hurt_time_left := 0.0
-## True while dashing or hurt: health is INF and the real value is kept in _health_before_dash.
+## True while bolting or hurt: health is INF and the real value is kept in _health_before_bolt.
 var _invulnerable := false
-var _health_before_dash := 0.0
+var _health_before_bolt := 0.0
 ## Bodies given a collision exception while phasing; cleared when phasing ends.
 var _phased_bodies: Array[PhysicsBody2D] = []
 ## Upgrade id -> seconds left, for timed upgrades (Upgrade.duration > 0).
@@ -129,14 +129,14 @@ func set_size_multiplier(value: float) -> void:
 
 ## Health without the temporary INF used while invulnerable.
 func get_real_health() -> float:
-	return _health_before_dash if _invulnerable else health
+	return _health_before_bolt if _invulnerable else health
 
 ## Size relative to the editor size: size_multiplier times the health-based shrink.
 func get_current_size() -> float:
 	var ratio: float = clampf(get_real_health() / MAX_HEALTH, 0.0, 1.0) if MAX_HEALTH > 0.0 else 1.0
 	return size_multiplier * lerpf(MIN_HEALTH_SIZE, 1.0, ratio)
 
-## Movement speed multiplier from the current size (smaller = faster). Applies to walking and dashing.
+## Movement speed multiplier from the current size (smaller = faster). Applies to walking and bolting.
 func get_speed_scale() -> float:
 	return SizeSpeed.speed_scale(get_current_size())
 
@@ -219,7 +219,7 @@ func _tick_bleed(delta: float) -> void:
 		_bleed_tick_left += BLEED_TICK_SECONDS
 		take_damage(bleed_damage_per_second * BLEED_TICK_SECONDS, false)
 
-## Loses health (with the hurt sound) unless dead or invulnerable (e.g. dashing). With hurts
+## Loses health (with the hurt sound) unless dead or invulnerable (e.g. bolting). With hurts
 ## (the default) it also plays the hurt animation, which gives i-frames unless bleeding;
 ## damage over time (bleed) passes false.
 func take_damage(amount: float, hurts := true) -> void:
@@ -244,7 +244,7 @@ func heal(amount: float) -> void:
 		return
 	if _invulnerable:
 		# Heal the real health, not the temporary INF.
-		_health_before_dash = minf(_health_before_dash + amount, MAX_HEALTH)
+		_health_before_bolt = minf(_health_before_bolt + amount, MAX_HEALTH)
 	else:
 		health = minf(health + amount, MAX_HEALTH)
 	_emit_health_changed()
@@ -305,7 +305,7 @@ func distance_to_hitbox(point: Vector2) -> float:
 func is_hurt() -> bool:
 	return _hurt_time_left > 0.0
 
-## True while dashing or hurt (health is INF). Arrows pass through the player while this is true.
+## True while bolting or hurt (health is INF). Arrows pass through the player while this is true.
 func is_invulnerable() -> bool:
 	return _invulnerable
 
@@ -313,19 +313,19 @@ func is_invulnerable() -> bool:
 func has_hurt_iframes() -> bool:
 	return bleed_damage_per_second <= 0.0
 
-## Invulnerable while dashing, or hurt and not bleeding.
+## Invulnerable while bolting, or hurt and not bleeding.
 func _update_invulnerability() -> void:
-	_set_invulnerable(current_state == STATE.DASHING or (is_hurt() and has_hurt_iframes()))
+	_set_invulnerable(current_state == STATE.BOLTING or (is_hurt() and has_hurt_iframes()))
 
 ## Invulnerability: health is set to INF, then restored when it ends.
 func _set_invulnerable(on: bool) -> void:
 	if on == _invulnerable:
 		return
 	if on:
-		_health_before_dash = health
+		_health_before_bolt = health
 		health = INF
 	else:
-		health = _health_before_dash
+		health = _health_before_bolt
 	_invulnerable = on
 	invulnerable_icon.visible = on
 	_emit_health_changed()
@@ -377,39 +377,39 @@ func _physics_process(delta: float) -> void:
 		_hurt_time_left = maxf(_hurt_time_left - delta, 0.0)
 		if _hurt_time_left <= 0.0:
 			_update_invulnerability()
-	if Input.is_action_just_pressed("Dash"):
-		_seen_dash_inputs += 1
+	if Input.is_action_just_pressed("Bolt"):
+		_seen_bolt_inputs += 1
 
-	# Start a dash
-	if current_state != STATE.DASHING and _seen_dash_inputs >= DASH_INPUTS_NEEDED:
-		_seen_dash_inputs = 0
+	# Start a bolt
+	if current_state != STATE.BOLTING and _seen_bolt_inputs >= BOLT_INPUTS_NEEDED:
+		_seen_bolt_inputs = 0
 		var dir := velocity.normalized()  # or your input direction vector
 		if dir != Vector2.ZERO:
-			_dash_dir = dir
-			_dash_time_left = DASH_ANIMATION_LENGTH_IN_SECONDS
-			current_state = STATE.DASHING
-			_dash_start = global_position
+			_bolt_dir = dir
+			_bolt_time_left = BOLT_ANIMATION_LENGTH_IN_SECONDS
+			current_state = STATE.BOLTING
+			_bolt_start = global_position
 			_update_invulnerability()
-			GGameManager.play_sfx(GGameManager.Sfx.PLAYER_DASH)
-			dashed.emit(_dash_start)
+			GGameManager.play_sfx(GGameManager.Sfx.PLAYER_BOLT)
+			bolted.emit(_bolt_start)
 
-	if current_state == STATE.DASHING:
-		var elapsed := DASH_ANIMATION_LENGTH_IN_SECONDS - _dash_time_left
-		var frame_duration := DASH_ANIMATION_LENGTH_IN_SECONDS / DASH_FRAME_COUNT
-		var move_start := DASH_MOVE_START_FRAME * frame_duration
-		var move_end := (DASH_MOVE_END_FRAME + 1) * frame_duration
+	if current_state == STATE.BOLTING:
+		var elapsed := BOLT_ANIMATION_LENGTH_IN_SECONDS - _bolt_time_left
+		var frame_duration := BOLT_ANIMATION_LENGTH_IN_SECONDS / BOLT_FRAME_COUNT
+		var move_start := BOLT_MOVE_START_FRAME * frame_duration
+		var move_end := (BOLT_MOVE_END_FRAME + 1) * frame_duration
 		var in_blank_frames := elapsed >= move_start and elapsed < move_end
 		_set_phasing(in_blank_frames)
 		if in_blank_frames:
-			velocity = _dash_dir * DASH_SPEED
+			velocity = _bolt_dir * BOLT_SPEED
 		else:
 			velocity = Vector2.ZERO
-		_dash_time_left -= delta
-		if _dash_time_left <= 0.0:
+		_bolt_time_left -= delta
+		if _bolt_time_left <= 0.0:
 			current_state = STATE.IDLE
 			_set_phasing(false)
 			_update_invulnerability()  # Stays on if the player is still hurt.
-			dash_finished.emit(_dash_start)
+			bolt_finished.emit(_bolt_start)
 		
 	else:
 		
@@ -434,7 +434,7 @@ func _physics_process(delta: float) -> void:
 		else: 
 			current_state = STATE.IDLE
 	
-	# Smaller Billy moves (and dashes) faster, bigger Billy slower. Scaled only for the move.
+	# Smaller Billy moves (and bolts) faster, bigger Billy slower. Scaled only for the move.
 	var speed_scale := get_speed_scale()
 	velocity *= speed_scale
 	move_and_slide()

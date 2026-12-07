@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="BuckshotBazookaUpgrade" format=3 uid="uid://bro05nct2qb45"]
 
+[ext_resource type="Texture2D" uid="uid://cwhy8xn5wpxk5" path="res://buckshot_icon.png" id="1_p1l6e"]
 [ext_resource type="Script" uid="uid://dioyehrasp0s7" path="res://scripts/gd/upgrades/BuckshotBazookaUpgrade.gd" id="1_upgrade"]
 
 [resource]
@@ -7,4 +8,5 @@ script = ExtResource("1_upgrade")
 id = &"buckshot_bazooka"
 display_name = "Buckshot Bazooka"
 description = "Blast a bundle of baby bombs."
+icon = ExtResource("1_p1l6e")
 max_stacks = 3

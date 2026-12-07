@@ -1,7 +1,7 @@
 class_name BlastBoltUpgrade
 extends Upgrade
-## Dashing leaves an explosion where the dash started.
+## Bolting leaves an explosion where the bolt started.
 
 
 func apply(player: Player) -> void:
-	player.dash_leaves_explosion = true
+	player.bolt_leaves_explosion = true

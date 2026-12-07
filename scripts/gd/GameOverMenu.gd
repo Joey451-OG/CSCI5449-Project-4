@@ -34,7 +34,4 @@ func _on_restart_pressed() -> void:
 func _on_quit_pressed() -> void:
 	# Let the quit sound finish before closing the game.
 	quit_button.disabled = true
-	var sfx := GGameManager.play_sfx(GGameManager.Sfx.UI_QUIT)
-	if sfx != null:
-		await sfx.finished
-	get_tree().quit()
+	GGameManager.quit_game()
