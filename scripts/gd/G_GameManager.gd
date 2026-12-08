@@ -680,6 +680,8 @@ func _start_next_wave() -> void:
 	var id := _countdown_id
 	if is_instance_valid(_spawner):
 		_update_music_for_wave(_spawner.wave_number + 1)
+		# Shows where the wave will spawn; spawn_wave() then uses those spots and clears it.
+		_spawner.preview_wave(get_wave_composition(_spawner.wave_number + 1))
 	for number in range(COUNTDOWN_FROM, 0, -1):
 		GSharedBus.wave_countdown_tick.emit(number, COUNTDOWN_STEP_SECONDS)
 		play_sfx(Sfx.COUNTDOWN_TICK)
@@ -691,6 +693,7 @@ func _start_next_wave() -> void:
 		return
 	var player := get_player()
 	if player == null or player.current_state == Player.STATE.DEAD:
+		_spawner.clear_preview()
 		return
 	play_sfx(Sfx.COUNTDOWN_GO)
 	spawn_wave()
